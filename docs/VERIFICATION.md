@@ -6,7 +6,7 @@ Verification runs continuously in GitHub Actions and before every release.
 
 Every [Quality and security](../.github/workflows/ci.yml) run publishes a combined **Summary** and downloadable **ci-report** artifact containing:
 
-- Six real WordPress + MySQL 8.0 integration environments (`WordPress 6.8 / PHP 8.2`, `latest` on `PHP 8.2–8.5`, and `latest` multisite on `PHP 8.4`), with verified `WP_DEBUG` log capture (`0` unreviewed diagnostic lines required).
+- Seven real WordPress + MySQL 8.0 integration environments (`WordPress 6.8 / PHP 8.2`, `latest` on `PHP 8.2–8.6`, and `latest` multisite on `PHP 8.4`), with verified `WP_DEBUG` log capture (`0` unreviewed diagnostic lines required).
 - PHP syntax check, WordPress Coding Standards (`WPCS 3.2`), `PHPCompatibilityWP` (`8.2-`), locked Composer audit, release metadata parity, installable ZIP build, Python reporting regression tests, and official **WordPress Plugin Check**.
 
 The separate [WordPress pre-release compatibility](../.github/workflows/prerelease.yml) workflow runs the integration suite against **WordPress 7.2-RC4** across PHP `8.2`, `8.4`, `8.6`, and `8.4` multisite, publishing its own **prerelease-report** artifact.
