@@ -44,6 +44,7 @@ final class BreachedPasswordCheckTest extends TestCase {
         $_POST = [];
         $_GET = [];
         $_REQUEST = [];
+        $_SERVER['REMOTE_ADDR'] = '127.0.0.1';
         $_SERVER['REQUEST_METHOD'] = 'POST';
 
         delete_option(Settings::OPTION_NAME);
@@ -64,8 +65,8 @@ final class BreachedPasswordCheckTest extends TestCase {
         wp_set_current_user(0);
 
         foreach ($this->created_blogs as $blog_id) {
-            if (function_exists('wpmu_delete_blog')) {
-                wpmu_delete_blog($blog_id, true);
+            if (function_exists('wp_delete_site')) {
+                wp_delete_site($blog_id);
             }
         }
         $this->created_blogs = [];
@@ -406,7 +407,12 @@ final class BreachedPasswordCheckTest extends TestCase {
 
         update_user_meta($subscriber->ID, Settings::NOTICE_META_KEY, time());
         if (is_multisite()) {
-            $subsite_id = wpmu_create_blog('bpc.test', '/subsite-' . uniqid('', false) . '/', 'Subsite', $admin->ID);
+            $subsite_id = wp_insert_site([
+                'domain' => 'bpc.test',
+                'path' => '/subsite-' . uniqid('', false) . '/',
+                'title' => 'Subsite',
+                'user_id' => $admin->ID,
+            ]);
             self::assertIsInt($subsite_id);
             $this->created_blogs[] = $subsite_id;
             update_blog_option($subsite_id, Settings::OPTION_NAME, Settings::defaults());

@@ -5,6 +5,7 @@ if (!$root || !is_file($root . '/wp-load.php')) {
     throw new RuntimeException('Set BPC_WP_ROOT to a disposable WordPress installation. See CONTRIBUTING.md.');
 }
 $_SERVER['HTTP_HOST'] = 'bpc.test';
+$_SERVER['REMOTE_ADDR'] = '127.0.0.1';
 $_SERVER['REQUEST_METHOD'] = 'POST';
 require_once $root . '/wp-load.php';
 if (!defined('BPC_TESTING') || BPC_TESTING !== true) {
