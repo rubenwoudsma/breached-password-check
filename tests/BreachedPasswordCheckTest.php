@@ -449,12 +449,17 @@ namespace BulkPasswordReset;
 final class Requirements {
     /** @var array<int, string> */
     public static array $pending = [];
+    public static bool $fail_write = false;
     public static function is_pending(int $user_id): bool {
         return isset(self::$pending[$user_id]);
     }
-    public static function require_for_login_policy(int $user_id, string $source = 'login-policy'): bool {
+    /** @return array<string, mixed>|\WP_Error */
+    public static function require_for_login_policy(int $user_id, string $source = '') {
+        if (self::$fail_write) {
+            return new \WP_Error('storage', 'Simulated storage failure.');
+        }
         self::$pending[$user_id] = $source;
-        return true;
+        return ['status' => 'pending', 'job_id' => 'ext:' . $source];
     }
 }
 PHP);
@@ -478,8 +483,17 @@ PHP);
             self::assertFalse(\BulkPasswordReset\Requirements::is_pending($subscriber->ID));
             self::assertNotEmpty(get_user_meta($subscriber->ID, Settings::NOTICE_META_KEY, true));
 
-            // 2. Working mail sends reset link, records requirement, and blocks sign-in via priority-25 gate.
+            // 2. Companion WP_Error return (e.g. storage failure) must also fall back to warning, not lock out.
             $this->fail_mail = false;
+            \BulkPasswordReset\Requirements::$fail_write = true;
+            $storage_failed = wp_authenticate($subscriber->user_login, self::BREACHED_PASSWORD);
+            self::assertInstanceOf(WP_User::class, $storage_failed);
+            self::assertFalse(\BulkPasswordReset\Requirements::is_pending($subscriber->ID));
+            self::assertNotEmpty(get_user_meta($subscriber->ID, Settings::NOTICE_META_KEY, true));
+            \BulkPasswordReset\Requirements::$fail_write = false;
+            $this->mails = [];
+
+            // 3. Working mail + saved requirement sends reset link, records requirement, and blocks sign-in via priority-25 gate.
             $blocked = wp_authenticate($subscriber->user_login, self::BREACHED_PASSWORD);
             self::assertInstanceOf(WP_Error::class, $blocked);
             self::assertSame('bpr_password_change_required', $blocked->get_error_code());
@@ -487,12 +501,12 @@ PHP);
             self::assertCount(1, $this->mails);
             self::assertSame('', (string) get_user_meta($subscriber->ID, Settings::NOTICE_META_KEY, true));
 
-            // 3. Repeat sign-in while pending stays blocked without sending duplicate reset emails.
+            // 4. Repeat sign-in while pending stays blocked without sending duplicate reset emails.
             $repeat = wp_authenticate($subscriber->user_login, self::BREACHED_PASSWORD);
             self::assertInstanceOf(WP_Error::class, $repeat);
             self::assertCount(1, $this->mails);
 
-            // 4. Privileged accounts are never locked out; they receive the dashboard warning instead.
+            // 5. Privileged accounts are never locked out; they receive the dashboard warning instead.
             $admin_login = wp_authenticate($admin->user_login, self::BREACHED_PASSWORD);
             self::assertInstanceOf(WP_User::class, $admin_login);
             self::assertFalse(\BulkPasswordReset\Requirements::is_pending($admin->ID));
