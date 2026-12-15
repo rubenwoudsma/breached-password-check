@@ -120,8 +120,13 @@ final class View {
 						</div>
 						<?php if ( $has_companion ) : ?>
 							<p><?php esc_html_e( 'Bulk Password Reset 2.2.0+ is active. Sign-in enforcement can email a secure reset link and track completion under Bulk Password Reset.', 'breached-password-check' ); ?></p>
-							<?php if ( current_user_can( 'edit_users' ) ) : ?>
-								<a class="bpc-author-link" href="<?php echo esc_url( admin_url( 'users.php?page=bulk-password-reset' ) ); ?>"><?php esc_html_e( 'Open Bulk Password Reset', 'breached-password-check' ); ?></a>
+							<?php
+							if ( current_user_can( 'edit_users' ) ) :
+								$companion_url = method_exists( '\BulkPasswordReset\Admin', 'url' )
+									? \BulkPasswordReset\Admin::url()
+									: admin_url( 'users.php?page=bulk_password_reset' );
+								?>
+								<a class="bpc-author-link" href="<?php echo esc_url( $companion_url ); ?>"><?php esc_html_e( 'Open Bulk Password Reset', 'breached-password-check' ); ?></a>
 							<?php endif; ?>
 						<?php else : ?>
 							<p><?php esc_html_e( 'Pair with the free Bulk Password Reset plugin (2.2.0+) to enforce mandatory password changes at sign-in or reset roles in batches.', 'breached-password-check' ); ?></p>
