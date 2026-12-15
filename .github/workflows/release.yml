@@ -1,0 +1,204 @@
+name: Release plugin
+run-name: "Release ${{ inputs.version || github.ref_name }} — ${{ github.event_name == 'workflow_dispatch' && 'preview only' || 'version tag' }}"
+
+on:
+  push:
+    tags: ['[0-9]*.[0-9]*.[0-9]*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to preview without publishing to GitHub or SVN
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+
+  prepare_release:
+    name: Prepare GitHub release notes and tested ZIP
+    needs: checks
+    if: github.repository == 'rubenwoudsma/breached-password-check'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      RELEASE_VERSION: ${{ inputs.version || github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.4'
+          coverage: none
+      - name: Verify version and reviewed source
+        run: |
+          php scripts/check-release.php "--tag=$RELEASE_VERSION"
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+          else
+            git diff --exit-code origin/main HEAD -- \
+              breached-password-check.php uninstall.php includes assets languages \
+              readme.txt LICENSE scripts/package.php scripts/check-release.php .wordpress-org
+          fi
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: plugin-package
+          path: release-input
+      - name: Prepare release from the CI package and version changelog
+        run: python3 .github/scripts/github-release.py prepare --version "$RELEASE_VERSION"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: github-release-candidate
+          path: github-release/
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
+
+  github_release:
+    name: Publish GitHub Release
+    needs: prepare_release
+    if: github.repository == 'rubenwoudsma/breached-password-check' && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency:
+      group: github-release-${{ github.ref }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: github-release-candidate
+          path: github-release
+      - name: Publish notes, installable ZIP and checksum after all checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/github-release.py publish
+
+  svn_gate:
+    name: Check SVN upload setting
+    needs: checks
+    if: github.repository == 'rubenwoudsma/breached-password-check'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: wordpress-org
+    outputs:
+      enabled: ${{ steps.gate.outputs.enabled }}
+    steps:
+      - id: gate
+        env:
+          DEPLOY_ENABLED: ${{ vars.WPORG_DEPLOY_ENABLED }}
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+        run: |
+          if [ "$DEPLOY_ENABLED" = true ]; then
+            echo 'enabled=true' >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && [ -n "$SVN_USERNAME" ] && [ -n "$SVN_PASSWORD" ]; then
+            echo 'enabled=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'enabled=false' >> "$GITHUB_OUTPUT"
+            echo '### SVN step skipped' >> "$GITHUB_STEP_SUMMARY"
+            echo 'WPORG_DEPLOY_ENABLED is not true (or WordPress.org SVN credentials are not configured yet). GitHub Release candidate preparation runs independently.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  deploy:
+    name: WordPress.org SVN preparation or upload
+    needs: [checks, prepare_release, svn_gate]
+    if: github.repository == 'rubenwoudsma/breached-password-check' && needs.svn_gate.outputs.enabled == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: wordpress-org
+    concurrency:
+      group: wordpress-org-breached-password-check
+      cancel-in-progress: false
+    env:
+      RELEASE_VERSION: ${{ inputs.version || github.ref_name }}
+      SVN_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && 'true' || 'false' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.4'
+          extensions: zip
+          coverage: none
+      - name: Verify release identity and reviewed runtime
+        id: identity
+        run: |
+          php scripts/check-release.php "--tag=$RELEASE_VERSION"
+          if [ "$SVN_DRY_RUN" = true ]; then
+            git diff --exit-code origin/main HEAD -- \
+              breached-password-check.php uninstall.php includes assets languages \
+              readme.txt LICENSE scripts/package.php scripts/check-release.php .wordpress-org
+          else
+            git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+          fi
+      - name: Check saved credentials and SVN upload control
+        env:
+          DEPLOY_ENABLED: ${{ vars.WPORG_DEPLOY_ENABLED }}
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+        run: |
+          test -n "$SVN_USERNAME" && test -n "$SVN_PASSWORD"
+          if [ "$SVN_DRY_RUN" != true ] && [ "$DEPLOY_ENABLED" != true ]; then
+            echo 'SVN upload is disabled. Enable it only when the reviewed upload is authorized.'
+            exit 1
+          fi
+          echo 'Both saved SVN secrets are available. A preview does not verify SVN write access.'
+      - run: php scripts/package.php
+      - name: Build the exact runtime tree for SVN
+        run: |
+          unzip dist/*.zip -d build
+      - name: Ensure SVN is installed
+        run: |
+          if ! command -v svn >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install --yes subversion
+          fi
+          svn --version --quiet
+      - name: Reject existing SVN release tags
+        run: |
+          svn list --non-interactive https://plugins.svn.wordpress.org/breached-password-check/tags/ > "$RUNNER_TEMP/svn-tags.txt"
+          if grep -Fxq "$RELEASE_VERSION/" "$RUNNER_TEMP/svn-tags.txt"; then
+            echo 'This WordPress.org release tag already exists. Use a new version.'
+            exit 1
+          fi
+      - name: Stage or upload the validated runtime tree
+        id: svn
+        uses: 10up/action-wordpress-plugin-deploy@54bd289b8525fd23a5c365ec369185f2966529c2 # stable
+        with:
+          dry-run: ${{ env.SVN_DRY_RUN }}
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SLUG: breached-password-check
+          VERSION: ${{ env.RELEASE_VERSION }}
+          BUILD_DIR: build/breached-password-check
+          ASSETS_DIR: .wordpress-org
+      - name: Publish SVN preparation or upload report
+        if: ${{ always() }}
+        env:
+          SVN_ACTION_OUTCOME: ${{ steps.svn.outcome }}
+          SVN_IDENTITY_OUTCOME: ${{ steps.identity.outcome }}
+        run: python3 .github/scripts/svn-report.py --working-copy "$HOME/svn-breached-password-check"
+      - name: Save SVN report and installable ZIP
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wordpress-org-svn-report
+          path: |
+            svn-upload-report/
+            dist/*.zip
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true

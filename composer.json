@@ -1,0 +1,26 @@
+{
+  "name": "rubenwoudsma/breached-password-check",
+  "description": "Free breached-password screening for WordPress using Have I Been Pwned k-anonymity range checks.",
+  "type": "wordpress-plugin",
+  "license": "GPL-2.0-or-later",
+  "require": { "php": ">=8.2" },
+  "require-dev": {
+    "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+    "phpcompatibility/phpcompatibility-wp": "^2.1",
+    "phpunit/phpunit": "^11.5",
+    "wp-coding-standards/wpcs": "^3.2"
+  },
+  "config": {
+    "allow-plugins": { "dealerdirect/phpcodesniffer-composer-installer": true },
+    "platform": { "php": "8.2.0" },
+    "sort-packages": true
+  },
+  "scripts": {
+    "lint": "php scripts/lint.php",
+    "standards": "phpcs",
+    "compatibility": "phpcs --standard=PHPCompatibilityWP --runtime-set testVersion 8.2- --extensions=php breached-password-check.php includes uninstall.php",
+    "test": "phpunit",
+    "metadata": "php scripts/check-release.php",
+    "package": "php scripts/package.php"
+  }
+}
