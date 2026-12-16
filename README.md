@@ -6,7 +6,7 @@ Designed as a standalone security tool and a natural companion to [Bulk Password
 
 ## What administrators can do
 
-Open **Users → Breached Password Check** to configure:
+Open **Users → Breached Passwords** to configure:
 
 1. **Active protection & breach threshold** — Enable Pwned Passwords range lookups (`https://api.pwnedpasswords.com/range/{5-char-prefix}` with `Add-Padding: true`), live debounced password-meter feedback, and choose the minimum breach count required to reject a password (`1` by default, aligned with NIST SP 800-63B).
 2. **Protected password surfaces** — Toggle screening independently for password resets (WordPress & WooCommerce), profile/user edits (WordPress, WooCommerce & REST `/wp/v2/users`), and new account creation/registration forms.
@@ -25,7 +25,7 @@ Open **Users → Breached Password Check** to configure:
 
 WordPress 6.8+ and PHP 8.2+. Upload the installable ZIP through **Plugins → Add New Plugin → Upload Plugin**, or place the `breached-password-check` directory inside `wp-content/plugins/`.
 
-On multisite, only network super administrators may view or change settings under **Users → Breached Password Check**.
+On multisite, only network super administrators may view or change settings under **Users → Breached Passwords**.
 
 ## Maintenance automation
 
