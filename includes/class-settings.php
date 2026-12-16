@@ -34,12 +34,13 @@ final class Settings {
 	 */
 	public static function defaults() {
 		return array(
-			'enabled'            => true,
-			'threshold'          => 1,
-			'check_reset'        => true,
-			'check_profile'      => true,
-			'check_registration' => true,
-			'login_action'       => 'none',
+			'enabled'                => true,
+			'threshold'              => 1,
+			'check_reset'            => true,
+			'check_profile'          => true,
+			'check_registration'     => true,
+			'login_action'           => 'none',
+			'send_login_reset_email' => false,
 		);
 	}
 
@@ -73,12 +74,13 @@ final class Settings {
 		$login_action  = in_array( $raw_login, self::LOGIN_ACTIONS, true ) ? $raw_login : 'none';
 
 		return array(
-			'enabled'            => ! empty( $input['enabled'] ),
-			'threshold'          => $threshold,
-			'check_reset'        => ! empty( $input['check_reset'] ),
-			'check_profile'      => ! empty( $input['check_profile'] ),
-			'check_registration' => ! empty( $input['check_registration'] ),
-			'login_action'       => $login_action,
+			'enabled'                => ! empty( $input['enabled'] ),
+			'threshold'              => $threshold,
+			'check_reset'            => ! empty( $input['check_reset'] ),
+			'check_profile'          => ! empty( $input['check_profile'] ),
+			'check_registration'     => ! empty( $input['check_registration'] ),
+			'login_action'           => $login_action,
+			'send_login_reset_email' => ! empty( $input['send_login_reset_email'] ),
 		);
 	}
 
@@ -120,12 +122,13 @@ final class Settings {
 			: $defaults['login_action'];
 
 		return array(
-			'enabled'            => array_key_exists( 'enabled', $stored ) ? (bool) $stored['enabled'] : $defaults['enabled'],
-			'threshold'          => $threshold,
-			'check_reset'        => array_key_exists( 'check_reset', $stored ) ? (bool) $stored['check_reset'] : $defaults['check_reset'],
-			'check_profile'      => array_key_exists( 'check_profile', $stored ) ? (bool) $stored['check_profile'] : $defaults['check_profile'],
-			'check_registration' => array_key_exists( 'check_registration', $stored ) ? (bool) $stored['check_registration'] : $defaults['check_registration'],
-			'login_action'       => in_array( $login, self::LOGIN_ACTIONS, true ) ? $login : $defaults['login_action'],
+			'enabled'                => array_key_exists( 'enabled', $stored ) ? (bool) $stored['enabled'] : $defaults['enabled'],
+			'threshold'              => $threshold,
+			'check_reset'            => array_key_exists( 'check_reset', $stored ) ? (bool) $stored['check_reset'] : $defaults['check_reset'],
+			'check_profile'          => array_key_exists( 'check_profile', $stored ) ? (bool) $stored['check_profile'] : $defaults['check_profile'],
+			'check_registration'     => array_key_exists( 'check_registration', $stored ) ? (bool) $stored['check_registration'] : $defaults['check_registration'],
+			'login_action'           => in_array( $login, self::LOGIN_ACTIONS, true ) ? $login : $defaults['login_action'],
+			'send_login_reset_email' => array_key_exists( 'send_login_reset_email', $stored ) ? (bool) $stored['send_login_reset_email'] : $defaults['send_login_reset_email'],
 		);
 	}
 }

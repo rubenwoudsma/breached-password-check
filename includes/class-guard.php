@@ -275,11 +275,22 @@ final class Guard {
 			return $user;
 		}
 
-		$user_id = (int) $user->ID;
+		$user_id    = (int) $user->ID;
+		$send_email = ! empty( $settings['send_login_reset_email'] );
 		do_action( 'breached_password_check_detected', $user_id, 'login', (int) $result['count'] );
 
-		if ( 'require' === $settings['login_action'] && $this->delegate_login_requirement( $user ) ) {
+		if ( 'require' === $settings['login_action'] && $this->delegate_login_requirement( $user, $send_email ) ) {
 			delete_user_meta( $user_id, Settings::NOTICE_META_KEY );
+			if ( ! $send_email ) {
+				return new \WP_Error(
+					'bpr_password_change_required',
+					sprintf(
+						/* translators: %s: URL to the WordPress Lost Password screen. */
+						__( '<strong>Security notice:</strong> Your password has appeared in a known public data breach and must be changed before signing in. Use <a href="%s">Lost your password?</a> to request a reset link.', 'breached-password-check' ),
+						esc_url( wp_lostpassword_url() )
+					)
+				);
+			}
 			return $user;
 		}
 
@@ -319,14 +330,16 @@ final class Guard {
 	/**
 	 * Delegate login-time reset enforcement to Bulk Password Reset 2.2.0+ when available.
 	 *
-	 * Sends a standard single-use WordPress reset link before recording a new pending
-	 * requirement so the user always has a recovery path. Privileged accounts and failed
-	 * email deliveries gracefully fall back to a non-blocking dashboard warning.
+	 * When $send_email is true, sends a standard single-use WordPress reset link before
+	 * recording a new pending requirement (falling back to a warning if email delivery fails).
+	 * When $send_email is false, records the requirement without sending automatic mail so
+	 * the user requests their own reset link via Lost your password.
 	 *
-	 * @param \WP_User $user Authenticated user.
-	 * @return bool True when Bulk Password Reset owns blocking this sign-in.
+	 * @param \WP_User $user       Authenticated user.
+	 * @param bool     $send_email Whether to automatically email a single-use reset link.
+	 * @return bool True when sign-in enforcement is active for this user.
 	 */
-	private function delegate_login_requirement( \WP_User $user ) {
+	private function delegate_login_requirement( \WP_User $user, $send_email ) {
 		if ( ! Settings::has_enforcement_companion() || $this->is_protected_account( $user ) ) {
 			return false;
 		}
@@ -342,9 +355,11 @@ final class Guard {
 			return false;
 		}
 
-		$mail_sent = retrieve_password( $user->user_login );
-		if ( true !== $mail_sent ) {
-			return false;
+		if ( $send_email ) {
+			$mail_sent = retrieve_password( $user->user_login );
+			if ( true !== $mail_sent ) {
+				return false;
+			}
 		}
 
 		$recorded = \BulkPasswordReset\Requirements::require_for_login_policy( $user_id, 'breached-password-check' );

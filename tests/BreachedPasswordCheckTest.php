@@ -50,6 +50,8 @@ final class BreachedPasswordCheckTest extends TestCase {
         delete_option(Settings::OPTION_NAME);
         delete_metadata('user', 0, Settings::NOTICE_META_KEY, '', true);
         wp_set_current_user(0);
+        wp_dequeue_script('breached-password-check-meter');
+        wp_dequeue_style('breached-password-check-admin');
 
         add_filter('pre_http_request', [$this, 'intercept_http'], 10, 3);
         add_filter('pre_wp_mail', [$this, 'intercept_mail'], 10, 2);
@@ -63,6 +65,8 @@ final class BreachedPasswordCheckTest extends TestCase {
         $_GET = [];
         $_REQUEST = [];
         wp_set_current_user(0);
+        wp_dequeue_script('breached-password-check-meter');
+        wp_dequeue_style('breached-password-check-admin');
 
         foreach ($this->created_blogs as $blog_id) {
             if (function_exists('wp_delete_site')) {
@@ -113,7 +117,7 @@ final class BreachedPasswordCheckTest extends TestCase {
         $lines = [
             '00000000000000000000000000000000000:0',
             '11111111111111111111111111111111111:12',
-            'FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF:0' === '' ? '' : 'FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF:0',
+            'FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF:0',
         ];
         if ($prefix === $breached_prefix) {
             $lines[] = $breached_suffix . ':42';
@@ -303,6 +307,32 @@ final class BreachedPasswordCheckTest extends TestCase {
         self::assertSame([], $default_core_errors->get_error_codes());
     }
 
+    public function test_live_password_meter_script_enqueues_only_on_enabled_password_screens(): void {
+        $admin = new Admin(new Hibp_Client());
+
+        $admin->enqueue_admin_assets('index.php');
+        self::assertFalse(wp_script_is('breached-password-check-meter', 'enqueued'));
+
+        $admin->enqueue_admin_assets('profile.php');
+        self::assertTrue(wp_script_is('breached-password-check-meter', 'enqueued'));
+        wp_dequeue_script('breached-password-check-meter');
+
+        $admin->enqueue_admin_assets('user-new.php');
+        self::assertTrue(wp_script_is('breached-password-check-meter', 'enqueued'));
+        wp_dequeue_script('breached-password-check-meter');
+
+        $_REQUEST['action'] = 'rp';
+        $admin->enqueue_login_assets();
+        self::assertTrue(wp_script_is('breached-password-check-meter', 'enqueued'));
+        wp_dequeue_script('breached-password-check-meter');
+
+        Settings::save(array_merge(Settings::defaults(), ['check_profile' => false, 'check_reset' => false]));
+        $admin->enqueue_admin_assets('profile.php');
+        self::assertFalse(wp_script_is('breached-password-check-meter', 'enqueued'));
+        $admin->enqueue_login_assets();
+        self::assertFalse(wp_script_is('breached-password-check-meter', 'enqueued'));
+    }
+
     public function test_signin_skips_invalid_passwords_and_application_passwords(): void {
         $user = $this->create_user('subscriber', self::BREACHED_PASSWORD);
         Settings::save(array_merge(Settings::defaults(), ['login_action' => 'warn']));
@@ -350,7 +380,7 @@ final class BreachedPasswordCheckTest extends TestCase {
         self::assertSame('', (string) get_user_meta($user->ID, Settings::NOTICE_META_KEY, true));
     }
 
-    public function test_admin_permissions_probe_settings_serialization_and_uninstall(): void {
+    public function test_admin_permissions_probe_notice_anchor_settings_and_uninstall(): void {
         global $wpdb;
         $subscriber = $this->create_user('subscriber');
         $admin = $this->create_user('administrator');
@@ -375,7 +405,8 @@ final class BreachedPasswordCheckTest extends TestCase {
             'enabled' => '1',
             'threshold' => '5',
             'check_reset' => '1',
-            'login_action' => 'warn',
+            'login_action' => 'require',
+            'send_login_reset_email' => '1',
         ]);
         Settings::save($sanitized);
         $loaded = Settings::get();
@@ -385,7 +416,8 @@ final class BreachedPasswordCheckTest extends TestCase {
             'check_reset' => true,
             'check_profile' => false,
             'check_registration' => false,
-            'login_action' => 'warn',
+            'login_action' => 'require',
+            'send_login_reset_email' => true,
         ], $loaded);
 
         $autoload = (string) $wpdb->get_var($wpdb->prepare("SELECT autoload FROM {$wpdb->options} WHERE option_name = %s", Settings::OPTION_NAME));
@@ -403,7 +435,12 @@ final class BreachedPasswordCheckTest extends TestCase {
         $page_html = (string) ob_get_clean();
         self::assertStringContainsString('Breached Password Check', $page_html);
         self::assertStringContainsString('Free. Every feature.', $page_html);
-        self::assertStringContainsString('5BAA6', $page_html);
+        self::assertStringContainsString('send_login_reset_email', $page_html);
+        $anchor_pos = strpos($page_html, 'class="wp-header-end"');
+        $app_pos = strpos($page_html, 'class="bpc-app"');
+        self::assertIsInt($anchor_pos);
+        self::assertIsInt($app_pos);
+        self::assertLessThan($app_pos, $anchor_pos, 'wp-header-end must precede .bpc-app so notices render above the card.');
 
         update_user_meta($subscriber->ID, Settings::NOTICE_META_KEY, time());
         if (is_multisite()) {
@@ -427,14 +464,18 @@ final class BreachedPasswordCheckTest extends TestCase {
         self::assertSame('', (string) get_user_meta($subscriber->ID, Settings::NOTICE_META_KEY, true));
     }
 
-    public function test_companion_bulk_password_reset_login_enforcement_and_privileged_fallback(): void {
+    public function test_companion_bulk_password_reset_login_enforcement_and_email_toggle(): void {
         $subscriber = $this->create_user('subscriber', self::BREACHED_PASSWORD);
+        $subscriber_mail = $this->create_user('subscriber', self::BREACHED_PASSWORD);
         $admin = $this->create_user('administrator', self::BREACHED_PASSWORD);
         if (is_multisite()) {
             grant_super_admin($admin->ID);
         }
 
-        Settings::save(array_merge(Settings::defaults(), ['login_action' => 'require']));
+        Settings::save(array_merge(Settings::defaults(), [
+            'login_action' => 'require',
+            'send_login_reset_email' => false,
+        ]));
 
         // Without Bulk Password Reset 2.2.0+, 'require' gracefully falls back to a warning notice.
         self::assertFalse(Settings::has_enforcement_companion());
@@ -476,37 +517,47 @@ PHP);
             self::assertTrue(Settings::has_enforcement_companion());
             $this->mails = [];
 
-            // 1. Mail failure must never lock out the subscriber; falls back to warning.
-            $this->fail_mail = true;
-            $mail_failed = wp_authenticate($subscriber->user_login, self::BREACHED_PASSWORD);
-            self::assertInstanceOf(WP_User::class, $mail_failed);
-            self::assertFalse(\BulkPasswordReset\Requirements::is_pending($subscriber->ID));
-            self::assertNotEmpty(get_user_meta($subscriber->ID, Settings::NOTICE_META_KEY, true));
+            // 1. Default send_login_reset_email = false: blocks login with Lost Password link and sends 0 emails.
+            $blocked_no_mail = wp_authenticate($subscriber->user_login, self::BREACHED_PASSWORD);
+            self::assertInstanceOf(WP_Error::class, $blocked_no_mail);
+            self::assertSame('bpr_password_change_required', $blocked_no_mail->get_error_code());
+            self::assertStringContainsString('Lost your password?', $blocked_no_mail->get_error_message());
+            self::assertSame('breached-password-check', \BulkPasswordReset\Requirements::$pending[$subscriber->ID] ?? null);
+            self::assertCount(0, $this->mails, 'No automatic reset email may be sent when send_login_reset_email is false.');
 
-            // 2. Companion WP_Error return (e.g. storage failure) must also fall back to warning, not lock out.
+            // 2. Enable send_login_reset_email = true: mail failure falls back to warning without locking out.
+            Settings::save(array_merge(Settings::defaults(), [
+                'login_action' => 'require',
+                'send_login_reset_email' => true,
+            ]));
+            $this->fail_mail = true;
+            $mail_failed = wp_authenticate($subscriber_mail->user_login, self::BREACHED_PASSWORD);
+            self::assertInstanceOf(WP_User::class, $mail_failed);
+            self::assertFalse(\BulkPasswordReset\Requirements::is_pending($subscriber_mail->ID));
+            self::assertNotEmpty(get_user_meta($subscriber_mail->ID, Settings::NOTICE_META_KEY, true));
+
+            // 3. Companion WP_Error return (e.g. storage failure) must also fall back to warning, not lock out.
             $this->fail_mail = false;
             \BulkPasswordReset\Requirements::$fail_write = true;
-            $storage_failed = wp_authenticate($subscriber->user_login, self::BREACHED_PASSWORD);
+            $storage_failed = wp_authenticate($subscriber_mail->user_login, self::BREACHED_PASSWORD);
             self::assertInstanceOf(WP_User::class, $storage_failed);
-            self::assertFalse(\BulkPasswordReset\Requirements::is_pending($subscriber->ID));
-            self::assertNotEmpty(get_user_meta($subscriber->ID, Settings::NOTICE_META_KEY, true));
+            self::assertFalse(\BulkPasswordReset\Requirements::is_pending($subscriber_mail->ID));
             \BulkPasswordReset\Requirements::$fail_write = false;
             $this->mails = [];
 
-            // 3. Working mail + saved requirement sends reset link, records requirement, and blocks sign-in via priority-25 gate.
-            $blocked = wp_authenticate($subscriber->user_login, self::BREACHED_PASSWORD);
-            self::assertInstanceOf(WP_Error::class, $blocked);
-            self::assertSame('bpr_password_change_required', $blocked->get_error_code());
-            self::assertSame('breached-password-check', \BulkPasswordReset\Requirements::$pending[$subscriber->ID] ?? null);
+            // 4. Working mail + send_login_reset_email = true sends reset link, records requirement, and blocks sign-in.
+            $blocked_with_mail = wp_authenticate($subscriber_mail->user_login, self::BREACHED_PASSWORD);
+            self::assertInstanceOf(WP_Error::class, $blocked_with_mail);
+            self::assertSame('bpr_password_change_required', $blocked_with_mail->get_error_code());
             self::assertCount(1, $this->mails);
-            self::assertSame('', (string) get_user_meta($subscriber->ID, Settings::NOTICE_META_KEY, true));
+            self::assertSame('', (string) get_user_meta($subscriber_mail->ID, Settings::NOTICE_META_KEY, true));
 
-            // 4. Repeat sign-in while pending stays blocked without sending duplicate reset emails.
-            $repeat = wp_authenticate($subscriber->user_login, self::BREACHED_PASSWORD);
+            // 5. Repeat sign-in while pending stays blocked without sending duplicate reset emails.
+            $repeat = wp_authenticate($subscriber_mail->user_login, self::BREACHED_PASSWORD);
             self::assertInstanceOf(WP_Error::class, $repeat);
             self::assertCount(1, $this->mails);
 
-            // 5. Privileged accounts are never locked out; they receive the dashboard warning instead.
+            // 6. Privileged accounts are never locked out; they receive the dashboard warning instead.
             $admin_login = wp_authenticate($admin->user_login, self::BREACHED_PASSWORD);
             self::assertInstanceOf(WP_User::class, $admin_login);
             self::assertFalse(\BulkPasswordReset\Requirements::is_pending($admin->ID));
