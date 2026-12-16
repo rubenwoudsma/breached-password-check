@@ -51,7 +51,9 @@ final class BreachedPasswordCheckTest extends TestCase {
         delete_metadata('user', 0, Settings::NOTICE_META_KEY, '', true);
         wp_set_current_user(0);
         wp_dequeue_script('breached-password-check-meter');
+        wp_dequeue_script('breached-password-check-settings');
         wp_dequeue_style('breached-password-check-admin');
+        wp_cache_delete('plugins', 'plugins');
 
         add_filter('pre_http_request', [$this, 'intercept_http'], 10, 3);
         add_filter('pre_wp_mail', [$this, 'intercept_mail'], 10, 2);
@@ -66,7 +68,9 @@ final class BreachedPasswordCheckTest extends TestCase {
         $_REQUEST = [];
         wp_set_current_user(0);
         wp_dequeue_script('breached-password-check-meter');
+        wp_dequeue_script('breached-password-check-settings');
         wp_dequeue_style('breached-password-check-admin');
+        wp_cache_delete('plugins', 'plugins');
 
         foreach ($this->created_blogs as $blog_id) {
             if (function_exists('wp_delete_site')) {
@@ -312,6 +316,12 @@ final class BreachedPasswordCheckTest extends TestCase {
 
         $admin->enqueue_admin_assets('index.php');
         self::assertFalse(wp_script_is('breached-password-check-meter', 'enqueued'));
+        self::assertFalse(wp_script_is('breached-password-check-settings', 'enqueued'));
+
+        $admin->enqueue_admin_assets('users_page_' . Admin::PAGE_SLUG);
+        self::assertTrue(wp_script_is('breached-password-check-settings', 'enqueued'));
+        self::assertFalse(wp_script_is('breached-password-check-meter', 'enqueued'));
+        wp_dequeue_script('breached-password-check-settings');
 
         $admin->enqueue_admin_assets('profile.php');
         self::assertTrue(wp_script_is('breached-password-check-meter', 'enqueued'));
@@ -464,6 +474,80 @@ final class BreachedPasswordCheckTest extends TestCase {
         self::assertSame('', (string) get_user_meta($subscriber->ID, Settings::NOTICE_META_KEY, true));
     }
 
+    public function test_companion_status_detects_missing_inactive_and_outdated_installations_and_locks_controls(): void {
+        $admin = $this->create_user('administrator');
+        if (is_multisite()) {
+            grant_super_admin($admin->ID);
+        }
+        wp_set_current_user($admin->ID);
+
+        // 1. Missing companion: sanitize_form(..., false) downgrades require -> warn and clears email toggle.
+        wp_cache_set('plugins', ['' => []], 'plugins');
+        self::assertSame(['state' => 'missing', 'plugin_file' => '', 'version' => ''], Settings::companion_status());
+
+        $downgraded = Settings::sanitize_form([
+            'enabled' => '1',
+            'threshold' => '1',
+            'login_action' => 'require',
+            'send_login_reset_email' => '1',
+        ], false);
+        self::assertSame('warn', $downgraded['login_action']);
+        self::assertFalse($downgraded['send_login_reset_email']);
+
+        $warn_with_mail = Settings::sanitize_form([
+            'enabled' => '1',
+            'threshold' => '1',
+            'login_action' => 'warn',
+            'send_login_reset_email' => '1',
+        ], true);
+        self::assertFalse($warn_with_mail['send_login_reset_email']);
+
+        // 2. Installed but deactivated Bulk Password Reset 2.2.0: detected as 'inactive' and locks controls.
+        wp_cache_set('plugins', [
+            '' => [
+                'bulk-password-reset/bulk_password_reset.php' => [
+                    'Name' => 'Bulk Password Reset',
+                    'Version' => '2.2.0',
+                    'TextDomain' => 'bulk-password-reset',
+                ],
+            ],
+        ], 'plugins');
+        $inactive = Settings::companion_status();
+        self::assertSame('inactive', $inactive['state']);
+        self::assertSame('bulk-password-reset/bulk_password_reset.php', $inactive['plugin_file']);
+        self::assertSame('2.2.0', $inactive['version']);
+
+        Settings::save(array_merge(Settings::defaults(), ['login_action' => 'require']));
+        ob_start();
+        (new View(Settings::get()))->render();
+        $inactive_html = (string) ob_get_clean();
+        self::assertStringContainsString('Installed · Inactive', $inactive_html);
+        self::assertStringContainsString('Bulk Password Reset is deactivated', $inactive_html);
+        self::assertStringContainsString('Sign-in reset enforcement is paused', $inactive_html);
+        self::assertStringContainsString('bpc-mode-group--disabled', $inactive_html);
+        self::assertMatchesRegularExpression('/name="login_action"\s+value="require"[^>]*disabled/', $inactive_html);
+        self::assertMatchesRegularExpression('/name="send_login_reset_email"[^>]*disabled/', $inactive_html);
+
+        // 3. Installed Bulk Password Reset < 2.2.0: detected as 'outdated'.
+        wp_cache_set('plugins', [
+            '' => [
+                'bulk-password-reset/bulk_password_reset.php' => [
+                    'Name' => 'Bulk Password Reset',
+                    'Version' => '2.1.0',
+                    'TextDomain' => 'bulk-password-reset',
+                ],
+            ],
+        ], 'plugins');
+        $outdated = Settings::companion_status();
+        self::assertSame('outdated', $outdated['state']);
+        self::assertSame('2.1.0', $outdated['version']);
+        ob_start();
+        (new View(Settings::defaults()))->render();
+        $outdated_html = (string) ob_get_clean();
+        self::assertStringContainsString('Update needed', $outdated_html);
+        self::assertStringContainsString('Update Bulk Password Reset to 2.2.0+', $outdated_html);
+    }
+
     public function test_companion_bulk_password_reset_login_enforcement_and_email_toggle(): void {
         $subscriber = $this->create_user('subscriber', self::BREACHED_PASSWORD);
         $subscriber_mail = $this->create_user('subscriber', self::BREACHED_PASSWORD);
@@ -515,6 +599,7 @@ PHP);
 
         try {
             self::assertTrue(Settings::has_enforcement_companion());
+            self::assertSame('active', Settings::companion_status()['state']);
             $this->mails = [];
 
             // 1. Default send_login_reset_email = false: blocks login with Lost Password link and sends 0 emails.

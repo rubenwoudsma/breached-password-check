@@ -103,6 +103,13 @@ final class Admin {
 				array( 'dashicons' ),
 				BREACHED_PASSWORD_CHECK_VERSION
 			);
+			wp_enqueue_script(
+				'breached-password-check-settings',
+				plugins_url( 'assets/admin-settings.js', BREACHED_PASSWORD_CHECK_FILE ),
+				array(),
+				BREACHED_PASSWORD_CHECK_VERSION,
+				true
+			);
 			return;
 		}
 
@@ -205,7 +212,7 @@ final class Admin {
 		);
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
 
-		Settings::save( Settings::sanitize_form( $raw_settings ) );
+		Settings::save( Settings::sanitize_form( $raw_settings, Settings::has_enforcement_companion() ) );
 
 		wp_safe_redirect( add_query_arg( 'bpc_status', 'saved', self::url() ) );
 		exit;

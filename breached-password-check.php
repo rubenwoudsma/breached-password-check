@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name: Breached Password Check
+ * Plugin Name: Breached Password Check – Block Compromised & Pwned Passwords
  * Plugin URI: https://github.com/rubenwoudsma/breached-password-check
  * Description: Block breached and pwned passwords in WordPress using privacy-preserving Have I Been Pwned k-anonymity range checks. Free, with no user cap or telemetry.
  * Version: 1.0.0
