@@ -65,87 +65,90 @@ final class View {
 		$logo          = plugins_url( 'assets/ruben-woudsma-logo.png', BREACHED_PASSWORD_CHECK_FILE );
 		$has_companion = Settings::has_enforcement_companion();
 		?>
-		<div class="wrap bpc-app">
-			<header class="bpc-header">
-				<div class="bpc-brand">
-					<img class="bpc-plugin-icon" src="<?php echo esc_url( $icon ); ?>" width="64" height="64" alt="">
-					<div>
-						<p class="bpc-eyebrow"><?php esc_html_e( 'A WordPress tool by Ruben Woudsma', 'breached-password-check' ); ?></p>
-						<h1><?php esc_html_e( 'Breached Password Check', 'breached-password-check' ); ?></h1>
-						<p class="bpc-intro"><?php esc_html_e( 'Stop known compromised passwords before they put accounts at risk.', 'breached-password-check' ); ?></p>
+		<div class="wrap">
+			<hr class="wp-header-end">
+			<div class="bpc-app">
+				<header class="bpc-header">
+					<div class="bpc-brand">
+						<img class="bpc-plugin-icon" src="<?php echo esc_url( $icon ); ?>" width="64" height="64" alt="">
+						<div>
+							<p class="bpc-eyebrow"><?php esc_html_e( 'A WordPress tool by Ruben Woudsma', 'breached-password-check' ); ?></p>
+							<h1><?php esc_html_e( 'Breached Password Check', 'breached-password-check' ); ?></h1>
+							<p class="bpc-intro"><?php esc_html_e( 'Stop known compromised passwords before they put accounts at risk.', 'breached-password-check' ); ?></p>
+						</div>
 					</div>
-				</div>
-				<span class="bpc-free-badge"><span class="dashicons dashicons-heart" aria-hidden="true"></span><?php esc_html_e( 'Free. Every feature.', 'breached-password-check' ); ?></span>
-			</header>
+					<span class="bpc-free-badge"><span class="dashicons dashicons-heart" aria-hidden="true"></span><?php esc_html_e( 'Free. Every feature.', 'breached-password-check' ); ?></span>
+				</header>
 
-			<?php $this->render_feedback(); ?>
+				<?php $this->render_feedback(); ?>
 
-			<?php if ( is_multisite() ) : ?>
-				<div class="bpc-callout bpc-callout--warning">
-					<span class="dashicons dashicons-networking" aria-hidden="true"></span>
-					<p><?php esc_html_e( 'Multisite: only super administrators can configure this page. Settings apply to forms and sign-ins handled on this site.', 'breached-password-check' ); ?></p>
-				</div>
-			<?php endif; ?>
+				<?php if ( is_multisite() ) : ?>
+					<div class="bpc-callout bpc-callout--warning">
+						<span class="dashicons dashicons-networking" aria-hidden="true"></span>
+						<p><?php esc_html_e( 'Multisite: only super administrators can configure this page. Settings apply to forms and sign-ins handled on this site.', 'breached-password-check' ); ?></p>
+					</div>
+				<?php endif; ?>
 
-			<div class="bpc-layout">
-				<main class="bpc-main" aria-label="<?php esc_attr_e( 'Breached password protection settings', 'breached-password-check' ); ?>">
-					<?php $this->render_settings_form( $has_companion ); ?>
-					<?php $this->render_probe_card(); ?>
-				</main>
+				<div class="bpc-layout">
+					<main class="bpc-main" aria-label="<?php esc_attr_e( 'Breached password protection settings', 'breached-password-check' ); ?>">
+						<?php $this->render_settings_form( $has_companion ); ?>
+						<?php $this->render_probe_card(); ?>
+					</main>
 
-				<aside class="bpc-sidebar" aria-label="<?php esc_attr_e( 'Privacy details, companion integration, and author', 'breached-password-check' ); ?>">
-					<section class="bpc-card bpc-card-body">
-						<span class="bpc-aside-icon dashicons dashicons-shield-alt" aria-hidden="true"></span>
-						<h2><?php esc_html_e( 'Privacy by design', 'breached-password-check' ); ?></h2>
-						<p><?php esc_html_e( 'Passwords never leave your WordPress server.', 'breached-password-check' ); ?></p>
-						<ul class="bpc-check-list">
-							<li><?php esc_html_e( 'Only the first 5 characters of a SHA-1 hash are sent to Have I Been Pwned.', 'breached-password-check' ); ?></li>
-							<li><?php esc_html_e( 'Response padding prevents observers from inferring match sizes.', 'breached-password-check' ); ?></li>
-							<li><?php esc_html_e( 'If the external API is slow or unreachable, checks fail open so nobody is locked out.', 'breached-password-check' ); ?></li>
-						</ul>
-						<details class="bpc-details">
-							<summary><?php esc_html_e( 'What data is stored locally?', 'breached-password-check' ); ?></summary>
-							<p><?php esc_html_e( 'Only your plugin settings and, when sign-in warnings are enabled, a timestamp flag on affected accounts. No passwords or hashes are logged or cached in the database.', 'breached-password-check' ); ?></p>
-						</details>
-					</section>
+					<aside class="bpc-sidebar" aria-label="<?php esc_attr_e( 'Privacy details, companion integration, and author', 'breached-password-check' ); ?>">
+						<section class="bpc-card bpc-card-body">
+							<span class="bpc-aside-icon dashicons dashicons-shield-alt" aria-hidden="true"></span>
+							<h2><?php esc_html_e( 'Privacy by design', 'breached-password-check' ); ?></h2>
+							<p><?php esc_html_e( 'Passwords never leave your WordPress server.', 'breached-password-check' ); ?></p>
+							<ul class="bpc-check-list">
+								<li><?php esc_html_e( 'Only the first 5 characters of a SHA-1 hash are sent to Have I Been Pwned.', 'breached-password-check' ); ?></li>
+								<li><?php esc_html_e( 'Response padding prevents observers from inferring match sizes.', 'breached-password-check' ); ?></li>
+								<li><?php esc_html_e( 'If the external API is slow or unreachable, checks fail open so nobody is locked out.', 'breached-password-check' ); ?></li>
+							</ul>
+							<details class="bpc-details">
+								<summary><?php esc_html_e( 'What data is stored locally?', 'breached-password-check' ); ?></summary>
+								<p><?php esc_html_e( 'Only your plugin settings and, when sign-in warnings are enabled, a timestamp flag on affected accounts. No passwords or hashes are logged or cached in the database.', 'breached-password-check' ); ?></p>
+							</details>
+						</section>
 
-					<section class="bpc-card bpc-card-body">
-						<div class="bpc-companion-header">
-							<h2><?php esc_html_e( 'Bulk Password Reset', 'breached-password-check' ); ?></h2>
+						<section class="bpc-card bpc-card-body">
+							<div class="bpc-companion-header">
+								<h2><?php esc_html_e( 'Bulk Password Reset', 'breached-password-check' ); ?></h2>
+								<?php if ( $has_companion ) : ?>
+									<span class="bpc-pill bpc-pill--active"><?php esc_html_e( 'Active', 'breached-password-check' ); ?></span>
+								<?php else : ?>
+									<span class="bpc-pill"><?php esc_html_e( 'Optional', 'breached-password-check' ); ?></span>
+								<?php endif; ?>
+							</div>
 							<?php if ( $has_companion ) : ?>
-								<span class="bpc-pill bpc-pill--active"><?php esc_html_e( 'Active', 'breached-password-check' ); ?></span>
+								<p><?php esc_html_e( 'Bulk Password Reset 2.2.0+ is active. Sign-in enforcement can block compromised sign-ins and track completion under Bulk Password Reset.', 'breached-password-check' ); ?></p>
+								<?php
+								if ( current_user_can( 'edit_users' ) ) :
+									$companion_url = method_exists( '\BulkPasswordReset\Admin', 'url' )
+										? \BulkPasswordReset\Admin::url()
+										: admin_url( 'users.php?page=bulk_password_reset' );
+									?>
+									<a class="bpc-author-link" href="<?php echo esc_url( $companion_url ); ?>"><?php esc_html_e( 'Open Bulk Password Reset', 'breached-password-check' ); ?></a>
+								<?php endif; ?>
 							<?php else : ?>
-								<span class="bpc-pill"><?php esc_html_e( 'Optional', 'breached-password-check' ); ?></span>
+								<p><?php esc_html_e( 'Pair with the free Bulk Password Reset plugin (2.2.0+) to enforce mandatory password changes at sign-in or reset roles in batches.', 'breached-password-check' ); ?></p>
+								<a class="bpc-author-link" href="https://wordpress.org/plugins/bulk-password-reset/" target="_blank" rel="noopener noreferrer">wordpress.org/plugins/bulk-password-reset <span class="dashicons dashicons-external" aria-hidden="true"></span><span class="screen-reader-text"><?php esc_html_e( '(opens in a new tab)', 'breached-password-check' ); ?></span></a>
 							<?php endif; ?>
-						</div>
-						<?php if ( $has_companion ) : ?>
-							<p><?php esc_html_e( 'Bulk Password Reset 2.2.0+ is active. Sign-in enforcement can email a secure reset link and track completion under Bulk Password Reset.', 'breached-password-check' ); ?></p>
-							<?php
-							if ( current_user_can( 'edit_users' ) ) :
-								$companion_url = method_exists( '\BulkPasswordReset\Admin', 'url' )
-									? \BulkPasswordReset\Admin::url()
-									: admin_url( 'users.php?page=bulk_password_reset' );
-								?>
-								<a class="bpc-author-link" href="<?php echo esc_url( $companion_url ); ?>"><?php esc_html_e( 'Open Bulk Password Reset', 'breached-password-check' ); ?></a>
-							<?php endif; ?>
-						<?php else : ?>
-							<p><?php esc_html_e( 'Pair with the free Bulk Password Reset plugin (2.2.0+) to enforce mandatory password changes at sign-in or reset roles in batches.', 'breached-password-check' ); ?></p>
-							<a class="bpc-author-link" href="https://wordpress.org/plugins/bulk-password-reset/" target="_blank" rel="noopener noreferrer">wordpress.org/plugins/bulk-password-reset <span class="dashicons dashicons-external" aria-hidden="true"></span><span class="screen-reader-text"><?php esc_html_e( '(opens in a new tab)', 'breached-password-check' ); ?></span></a>
-						<?php endif; ?>
-					</section>
+						</section>
 
-					<section class="bpc-card bpc-card-body bpc-author">
-						<div class="bpc-author-heading">
-							<img class="bpc-author-logo" src="<?php echo esc_url( $logo ); ?>" width="56" height="56" alt="">
-							<div><p class="bpc-eyebrow"><?php esc_html_e( 'Made by', 'breached-password-check' ); ?></p><h2>Ruben Woudsma</h2></div>
-						</div>
-						<p><?php esc_html_e( 'Useful tools, shared freely. This plugin is open source, with no paid tier or total user limit.', 'breached-password-check' ); ?></p>
-						<a class="bpc-author-link" href="https://rubenwoudsma.nl/" target="_blank" rel="noopener noreferrer">rubenwoudsma.nl <span class="dashicons dashicons-external" aria-hidden="true"></span><span class="screen-reader-text"><?php esc_html_e( '(opens in a new tab)', 'breached-password-check' ); ?></span></a>
-					</section>
-				</aside>
+						<section class="bpc-card bpc-card-body bpc-author">
+							<div class="bpc-author-heading">
+								<img class="bpc-author-logo" src="<?php echo esc_url( $logo ); ?>" width="56" height="56" alt="">
+								<div><p class="bpc-eyebrow"><?php esc_html_e( 'Made by', 'breached-password-check' ); ?></p><h2>Ruben Woudsma</h2></div>
+							</div>
+							<p><?php esc_html_e( 'Useful tools, shared freely. This plugin is open source, with no paid tier or total user limit.', 'breached-password-check' ); ?></p>
+							<a class="bpc-author-link" href="https://rubenwoudsma.nl/" target="_blank" rel="noopener noreferrer">rubenwoudsma.nl <span class="dashicons dashicons-external" aria-hidden="true"></span><span class="screen-reader-text"><?php esc_html_e( '(opens in a new tab)', 'breached-password-check' ); ?></span></a>
+						</section>
+					</aside>
+				</div>
+
+				<footer class="bpc-footer"><?php echo esc_html( 'Breached Password Check ' . BREACHED_PASSWORD_CHECK_VERSION ); ?><span aria-hidden="true"> · </span><?php esc_html_e( 'Open source. No tracking.', 'breached-password-check' ); ?></footer>
 			</div>
-
-			<footer class="bpc-footer"><?php echo esc_html( 'Breached Password Check ' . BREACHED_PASSWORD_CHECK_VERSION ); ?><span aria-hidden="true"> · </span><?php esc_html_e( 'Open source. No tracking.', 'breached-password-check' ); ?></footer>
 		</div>
 		<?php
 	}
@@ -207,7 +210,7 @@ final class View {
 
 			<section class="bpc-form-section">
 				<div class="bpc-section-heading"><span class="bpc-section-number" aria-hidden="true">01</span><h2><?php esc_html_e( 'Active protection & threshold', 'breached-password-check' ); ?></h2></div>
-				<p class="bpc-section-description"><?php esc_html_e( 'Reject passwords that appear in Have I Been Pwned’s public breach corpus using k-anonymity range lookups.', 'breached-password-check' ); ?></p>
+				<p class="bpc-section-description"><?php esc_html_e( 'Reject passwords that appear in Have I Been Pwned’s public breach corpus using k-anonymity range lookups, with live feedback on password fields.', 'breached-password-check' ); ?></p>
 
 				<label class="bpc-toggle">
 					<input type="checkbox" name="enabled" value="1" <?php checked( ! empty( $settings['enabled'] ) ); ?>>
@@ -267,26 +270,36 @@ final class View {
 						</span>
 					</label>
 
-					<label class="bpc-mode bpc-mode--enforce">
-						<input type="radio" name="login_action" value="require" <?php checked( 'require', $settings['login_action'] ); ?>>
-						<span class="bpc-mode-content">
-							<span class="bpc-mode-title">
-								<?php esc_html_e( 'Require password reset via Bulk Password Reset', 'breached-password-check' ); ?>
-								<?php if ( ! $has_companion ) : ?>
-									<span class="bpc-optional"><?php esc_html_e( 'Requires Bulk Password Reset 2.2.0+', 'breached-password-check' ); ?></span>
-								<?php endif; ?>
+					<div class="bpc-mode-group">
+						<label class="bpc-mode bpc-mode--enforce">
+							<input type="radio" name="login_action" value="require" <?php checked( 'require', $settings['login_action'] ); ?>>
+							<span class="bpc-mode-content">
+								<span class="bpc-mode-title">
+									<?php esc_html_e( 'Require password reset via Bulk Password Reset', 'breached-password-check' ); ?>
+									<?php if ( ! $has_companion ) : ?>
+										<span class="bpc-optional"><?php esc_html_e( 'Requires Bulk Password Reset 2.2.0+', 'breached-password-check' ); ?></span>
+									<?php endif; ?>
+								</span>
+								<span class="bpc-mode-description">
+									<?php
+									if ( $has_companion ) {
+										esc_html_e( 'Blocks sign-in for non-privileged accounts until they set a new unbreached password. Privileged accounts receive a warning instead.', 'breached-password-check' );
+									} else {
+										esc_html_e( 'When Bulk Password Reset 2.2.0+ is active, blocks sign-in until completed. Until installed, affected users safely receive the dashboard warning.', 'breached-password-check' );
+									}
+									?>
+								</span>
 							</span>
-							<span class="bpc-mode-description">
-								<?php
-								if ( $has_companion ) {
-									esc_html_e( 'Emails a single-use reset link and blocks sign-in for non-privileged accounts until they set a new unbreached password. Privileged accounts receive a warning instead.', 'breached-password-check' );
-								} else {
-									esc_html_e( 'When Bulk Password Reset 2.2.0+ is active, emails a reset link and blocks sign-in until completed. Until installed, affected users safely receive the dashboard warning.', 'breached-password-check' );
-								}
-								?>
+						</label>
+
+						<label class="bpc-subtoggle">
+							<input type="checkbox" name="send_login_reset_email" value="1" <?php checked( ! empty( $settings['send_login_reset_email'] ) ); ?>>
+							<span class="bpc-mode-content">
+								<span class="bpc-subtoggle-title"><?php esc_html_e( 'Automatically send a password-reset email when blocking sign-in', 'breached-password-check' ); ?></span>
+								<span class="bpc-subtoggle-description"><?php esc_html_e( 'Leave unchecked (recommended) so users request their own link via “Lost your password?” without automated bots triggering reset emails.', 'breached-password-check' ); ?></span>
 							</span>
-						</span>
-					</label>
+						</label>
+					</div>
 				</fieldset>
 			</section>
 

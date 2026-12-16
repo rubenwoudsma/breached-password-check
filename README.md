@@ -8,9 +8,9 @@ Designed as a standalone security tool and a natural companion to [Bulk Password
 
 Open **Users → Breached Password Check** to configure:
 
-1. **Active protection & breach threshold** — Enable Pwned Passwords range lookups (`https://api.pwnedpasswords.com/range/{5-char-prefix}` with `Add-Padding: true`) and choose the minimum breach count required to reject a password (`1` by default, aligned with NIST SP 800-63B).
+1. **Active protection & breach threshold** — Enable Pwned Passwords range lookups (`https://api.pwnedpasswords.com/range/{5-char-prefix}` with `Add-Padding: true`), live debounced password-meter feedback, and choose the minimum breach count required to reject a password (`1` by default, aligned with NIST SP 800-63B).
 2. **Protected password surfaces** — Toggle screening independently for password resets (WordPress & WooCommerce), profile/user edits (WordPress, WooCommerce & REST `/wp/v2/users`), and new account creation/registration forms.
-3. **Existing passwords at sign-in** — Keep sign-in untouched (default), show a non-blocking dashboard reminder when a verified password matches a breach, or delegate mandatory mail-first password reset enforcement to **Bulk Password Reset 2.2.0+**.
+3. **Existing passwords at sign-in** — Keep sign-in untouched (default), show a non-blocking dashboard reminder when a verified password matches a breach, or delegate mandatory password reset enforcement to **Bulk Password Reset 2.2.0+** (with an explicit toggle controlling whether an automatic reset email is sent or users request their own link via *Lost your password?*).
 4. **Live connectivity self-test** — Verify outbound HTTPS to `api.pwnedpasswords.com` using the fixed public documentation prefix `5BAA6` without sending any user data.
 
 | Privacy & safety guarantee | Implementation |

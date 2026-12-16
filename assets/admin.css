@@ -6,7 +6,7 @@
 	--bpc-border: #dfe7ee;
 	box-sizing: border-box;
 	max-width: 1440px;
-	margin: 22px 20px 0 0;
+	margin: 18px 0 0;
 	padding: 28px;
 	border-radius: 16px;
 	background: #f3f7fb;
@@ -42,10 +42,16 @@
 .bpc-app .bpc-section-description { margin: 10px 0 20px; }
 .bpc-app input[type="checkbox"], .bpc-app input[type="radio"] { flex-shrink: 0; margin: 0; accent-color: var(--bpc-accent); }
 .bpc-toggle, .bpc-mode { display: flex; align-items: flex-start; gap: 13px; padding: 20px; border: 1px solid var(--bpc-border); border-radius: 10px; cursor: pointer; }
-.bpc-toggle > input, .bpc-mode > input { margin-top: 3px !important; }
+.bpc-toggle > input, .bpc-mode > input, .bpc-subtoggle > input { margin-top: 3px !important; }
 .bpc-toggle:has(input:checked), .bpc-mode:has(input:checked) { border-color: #63a7c0; background: #f4fbfe; box-shadow: inset 3px 0 0 var(--bpc-accent); }
 .bpc-mode--enforce:has(input:checked) { border-color: #d0aa63; background: #fffbf3; box-shadow: inset 3px 0 0 #966415; }
-.bpc-toggle:focus-within, .bpc-mode:focus-within, .bpc-surface:focus-within { outline: 2px solid var(--bpc-accent); outline-offset: 3px; }
+.bpc-mode-group { border: 1px solid var(--bpc-border); border-radius: 10px; overflow: hidden; background: #fff; }
+.bpc-mode-group > .bpc-mode { border: 0; border-radius: 0; }
+.bpc-mode-group:has(.bpc-mode--enforce input:checked) { border-color: #d0aa63; }
+.bpc-subtoggle { display: flex; align-items: flex-start; gap: 11px; padding: 15px 20px 16px 46px; border-top: 1px solid #edf1f5; background: #fafcfe; cursor: pointer; }
+.bpc-subtoggle-title { display: block; color: #1e425d; font-size: 13px; font-weight: 600; }
+.bpc-subtoggle-description { display: block; margin-top: 4px; color: var(--bpc-muted); font-size: 12px; line-height: 1.6; }
+.bpc-toggle:focus-within, .bpc-mode:focus-within, .bpc-subtoggle:focus-within, .bpc-surface:focus-within { outline: 2px solid var(--bpc-accent); outline-offset: 3px; }
 .bpc-mode-content, .bpc-mode-description { display: block; }
 .bpc-mode-content { min-width: 0; }
 .bpc-mode-title { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; color: #163d57; font-size: 14px; font-weight: 650; }
@@ -108,7 +114,7 @@
 	.bpc-sidebar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 600px) {
-	.bpc-app { margin: 12px 10px 0 0; padding: 16px 12px; border-radius: 10px; }
+	.bpc-app { margin: 12px 0 0; padding: 16px 12px; border-radius: 10px; }
 	.bpc-header { margin-bottom: 20px; }
 	.bpc-brand { align-items: center; gap: 12px; }
 	.bpc-plugin-icon { flex-basis: 48px; width: 48px; height: 48px; border-radius: 10px; }
@@ -120,11 +126,12 @@
 	.bpc-card-body, .bpc-form-section { padding: 21px 18px; }
 	.bpc-app h2 { font-size: 17px; }
 	.bpc-toggle, .bpc-mode { padding: 16px 13px; gap: 10px; }
+	.bpc-subtoggle { padding: 14px 13px 14px 36px; }
 	.bpc-mode-title { font-size: 13px; }
 	.bpc-mode-description { font-size: 12px; }
 	.bpc-form-actions, .bpc-probe-body { padding: 20px 18px; }
 	.bpc-form-actions .button, .bpc-probe-body .button { width: 100%; text-align: center; }
 }
 @media (forced-colors: active) {
-	.bpc-toggle:has(input:checked), .bpc-mode:has(input:checked), .bpc-surface:has(input:checked) { outline: 2px solid Highlight; }
+	.bpc-toggle:has(input:checked), .bpc-mode:has(input:checked), .bpc-subtoggle:has(input:checked), .bpc-surface:has(input:checked) { outline: 2px solid Highlight; }
 }

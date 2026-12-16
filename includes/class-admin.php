@@ -1,6 +1,6 @@
 <?php
 /**
- * Administration menu, settings persistence, connectivity self-test, and user warnings.
+ * Administration menu, live password-meter assets, settings persistence, and user warnings.
  *
  * @package BreachedPasswordCheck
  */
@@ -9,7 +9,7 @@ namespace BreachedPasswordCheck;
 
 defined( 'ABSPATH' ) || exit;
 
-/** Handles authorized admin requests and user-facing breach notices. */
+/** Handles authorized admin requests, live password-field scripts, and breach notices. */
 final class Admin {
 
 	/** Menu slug under Users. */
@@ -38,7 +38,8 @@ final class Admin {
 	 */
 	public function register() {
 		add_action( 'admin_menu', array( $this, 'register_menu' ) );
-		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_styles' ) );
+		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_assets' ) );
+		add_action( 'login_enqueue_scripts', array( $this, 'enqueue_login_assets' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( BREACHED_PASSWORD_CHECK_FILE ), array( $this, 'action_links' ) );
 
 		add_action( 'admin_post_breached_password_check_save', array( $this, 'handle_save' ) );
@@ -89,21 +90,50 @@ final class Admin {
 	}
 
 	/**
-	 * Enqueue scoped styles exclusively on this plugin's own administration screen.
+	 * Enqueue scoped admin styles on the settings screen and live meter script on user forms.
 	 *
 	 * @param string $hook_suffix Current admin screen hook suffix.
 	 * @return void
 	 */
-	public function enqueue_styles( $hook_suffix ) {
-		if ( 'users_page_' . self::PAGE_SLUG !== $hook_suffix ) {
+	public function enqueue_admin_assets( $hook_suffix ) {
+		if ( 'users_page_' . self::PAGE_SLUG === $hook_suffix ) {
+			wp_enqueue_style(
+				'breached-password-check-admin',
+				plugins_url( 'assets/admin.css', BREACHED_PASSWORD_CHECK_FILE ),
+				array( 'dashicons' ),
+				BREACHED_PASSWORD_CHECK_VERSION
+			);
 			return;
 		}
-		wp_enqueue_style(
-			'breached-password-check-admin',
-			plugins_url( 'assets/admin.css', BREACHED_PASSWORD_CHECK_FILE ),
-			array( 'dashicons' ),
-			BREACHED_PASSWORD_CHECK_VERSION
-		);
+
+		$settings = Settings::get();
+		if ( ! $settings['enabled'] ) {
+			return;
+		}
+
+		$is_profile = in_array( $hook_suffix, array( 'profile.php', 'user-edit.php' ), true ) && ! empty( $settings['check_profile'] );
+		$is_new     = 'user-new.php' === $hook_suffix && ! empty( $settings['check_registration'] );
+		if ( $is_profile || $is_new ) {
+			$this->enqueue_password_meter_script( $settings, $is_profile );
+		}
+	}
+
+	/**
+	 * Enqueue the live password-meter script on WordPress lost-password reset screens.
+	 *
+	 * @return void
+	 */
+	public function enqueue_login_assets() {
+		$settings = Settings::get();
+		if ( ! $settings['enabled'] || empty( $settings['check_reset'] ) ) {
+			return;
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only routing check on wp-login.php.
+		$action = isset( $_REQUEST['action'] ) && is_string( $_REQUEST['action'] ) ? sanitize_key( wp_unslash( $_REQUEST['action'] ) ) : '';
+		if ( in_array( $action, array( 'rp', 'resetpass' ), true ) ) {
+			$this->enqueue_password_meter_script( $settings, false );
+		}
 	}
 
 	/**
@@ -161,16 +191,17 @@ final class Admin {
 
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Verified in require_post_and_operator().
 		$raw_settings = array(
-			'enabled'            => ! empty( $_POST['enabled'] ),
-			'threshold'          => isset( $_POST['threshold'] ) && is_scalar( $_POST['threshold'] )
+			'enabled'                => ! empty( $_POST['enabled'] ),
+			'threshold'              => isset( $_POST['threshold'] ) && is_scalar( $_POST['threshold'] )
 				? absint( wp_unslash( (string) $_POST['threshold'] ) )
 				: 1,
-			'check_reset'        => ! empty( $_POST['check_reset'] ),
-			'check_profile'      => ! empty( $_POST['check_profile'] ),
-			'check_registration' => ! empty( $_POST['check_registration'] ),
-			'login_action'       => isset( $_POST['login_action'] ) && is_string( $_POST['login_action'] )
+			'check_reset'            => ! empty( $_POST['check_reset'] ),
+			'check_profile'          => ! empty( $_POST['check_profile'] ),
+			'check_registration'     => ! empty( $_POST['check_registration'] ),
+			'login_action'           => isset( $_POST['login_action'] ) && is_string( $_POST['login_action'] )
 				? sanitize_key( wp_unslash( $_POST['login_action'] ) )
 				: 'none',
+			'send_login_reset_email' => ! empty( $_POST['send_login_reset_email'] ),
 		);
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
 
@@ -252,6 +283,42 @@ final class Admin {
 			</form>
 		</div>
 		<?php
+	}
+
+	/**
+	 * Enqueue the debounced client-side range checker alongside Core's user-profile meter.
+	 *
+	 * @param array<string, bool|int|string> $settings        Active plugin settings.
+	 * @param bool                           $optional_change True when empty password leaves existing account unchanged.
+	 * @return void
+	 */
+	private function enqueue_password_meter_script( $settings, $optional_change ) {
+		wp_enqueue_script(
+			'breached-password-check-meter',
+			plugins_url( 'assets/password-check.js', BREACHED_PASSWORD_CHECK_FILE ),
+			array( 'user-profile' ),
+			BREACHED_PASSWORD_CHECK_VERSION,
+			true
+		);
+
+		$default_config = array(
+			'apiBase'          => Hibp_Client::API_BASE,
+			'threshold'        => (int) $settings['threshold'],
+			'optionalPassword' => (bool) $optional_change,
+			'checkingText'     => __( 'Checking breach database…', 'breached-password-check' ),
+			/* translators: %s: formatted count of times the password appeared in public data breaches. */
+			'breachedTemplate' => __( 'Breached password — seen %s times in data breaches', 'breached-password-check' ),
+		);
+		$config         = apply_filters( 'breached_password_check_js_config', $default_config );
+		if ( ! is_array( $config ) ) {
+			$config = $default_config;
+		}
+
+		wp_add_inline_script(
+			'breached-password-check-meter',
+			'window.bpcPasswordCheck = ' . wp_json_encode( $config ) . ';',
+			'before'
+		);
 	}
 
 	/**
