@@ -1,4 +1,4 @@
-=== Breached Password Check ===
+=== Breached Password Check – Block Compromised & Pwned Passwords ===
 Contributors: rubenw
 Tags: password, security, hibp, pwned, login
 Requires at least: 6.8
@@ -93,7 +93,7 @@ Only network super administrators can view or change **Users → Breached Passwo
 * Privacy-preserving Have I Been Pwned `k`-anonymity range lookups (`Add-Padding: true`, 5-character SHA-1 prefix only, strict fail-open timeout handling, zero database hash storage).
 * Live debounced Web Crypto password-meter feedback on Profile, Edit User, Add User, and Reset Password screens (flags breached passwords inline, hides weak-password bypass, and disables submit).
 * Server-side screening across WordPress and WooCommerce password resets, profile and admin user updates, REST API `/wp/v2/users`, and account creation/registration forms.
-* Configurable minimum breach count and optional sign-in policies: disabled by default, non-blocking dashboard reminder, or reset enforcement via Bulk Password Reset 2.2.0+ with configurable automatic reset-email toggle.
+* Configurable minimum breach count and optional sign-in policies: disabled by default, non-blocking dashboard reminder, or reset enforcement via Bulk Password Reset 2.2.0+ (detecting active, deactivated, outdated, or uninstalled companion status and locking dependent sign-in controls until active).
 * Scoped administration screen under **Users → Breached Password Check** with live `5BAA6` connectivity self-test and clean uninstall cleanup.
 
 == Upgrade Notice ==

@@ -61,9 +61,9 @@ final class View {
 	 * @return void
 	 */
 	public function render() {
-		$icon          = plugins_url( 'assets/plugin-icon.png', BREACHED_PASSWORD_CHECK_FILE );
-		$logo          = plugins_url( 'assets/ruben-woudsma-logo.png', BREACHED_PASSWORD_CHECK_FILE );
-		$has_companion = Settings::has_enforcement_companion();
+		$icon      = plugins_url( 'assets/plugin-icon.png', BREACHED_PASSWORD_CHECK_FILE );
+		$logo      = plugins_url( 'assets/ruben-woudsma-logo.png', BREACHED_PASSWORD_CHECK_FILE );
+		$companion = Settings::companion_status();
 		?>
 		<div class="wrap">
 			<hr class="wp-header-end">
@@ -91,7 +91,7 @@ final class View {
 
 				<div class="bpc-layout">
 					<main class="bpc-main" aria-label="<?php esc_attr_e( 'Breached password protection settings', 'breached-password-check' ); ?>">
-						<?php $this->render_settings_form( $has_companion ); ?>
+						<?php $this->render_settings_form( $companion ); ?>
 						<?php $this->render_probe_card(); ?>
 					</main>
 
@@ -111,30 +111,7 @@ final class View {
 							</details>
 						</section>
 
-						<section class="bpc-card bpc-card-body">
-							<div class="bpc-companion-header">
-								<h2><?php esc_html_e( 'Bulk Password Reset', 'breached-password-check' ); ?></h2>
-								<?php if ( $has_companion ) : ?>
-									<span class="bpc-pill bpc-pill--active"><?php esc_html_e( 'Active', 'breached-password-check' ); ?></span>
-								<?php else : ?>
-									<span class="bpc-pill"><?php esc_html_e( 'Optional', 'breached-password-check' ); ?></span>
-								<?php endif; ?>
-							</div>
-							<?php if ( $has_companion ) : ?>
-								<p><?php esc_html_e( 'Bulk Password Reset 2.2.0+ is active. Sign-in enforcement can block compromised sign-ins and track completion under Bulk Password Reset.', 'breached-password-check' ); ?></p>
-								<?php
-								if ( current_user_can( 'edit_users' ) ) :
-									$companion_url = method_exists( '\BulkPasswordReset\Admin', 'url' )
-										? \BulkPasswordReset\Admin::url()
-										: admin_url( 'users.php?page=bulk_password_reset' );
-									?>
-									<a class="bpc-author-link" href="<?php echo esc_url( $companion_url ); ?>"><?php esc_html_e( 'Open Bulk Password Reset', 'breached-password-check' ); ?></a>
-								<?php endif; ?>
-							<?php else : ?>
-								<p><?php esc_html_e( 'Pair with the free Bulk Password Reset plugin (2.2.0+) to enforce mandatory password changes at sign-in or reset roles in batches.', 'breached-password-check' ); ?></p>
-								<a class="bpc-author-link" href="https://wordpress.org/plugins/bulk-password-reset/" target="_blank" rel="noopener noreferrer">wordpress.org/plugins/bulk-password-reset <span class="dashicons dashicons-external" aria-hidden="true"></span><span class="screen-reader-text"><?php esc_html_e( '(opens in a new tab)', 'breached-password-check' ); ?></span></a>
-							<?php endif; ?>
-						</section>
+						<?php $this->render_companion_card( $companion ); ?>
 
 						<section class="bpc-card bpc-card-body bpc-author">
 							<div class="bpc-author-heading">
@@ -196,13 +173,97 @@ final class View {
 	}
 
 	/**
-	 * Render the three-section settings form.
+	 * Render the sidebar companion card reflecting Bulk Password Reset's installation state.
 	 *
-	 * @param bool $has_companion Whether Bulk Password Reset 2.2.0+ is active.
+	 * @param array{state: string, plugin_file: string, version: string} $companion Companion status.
 	 * @return void
 	 */
-	private function render_settings_form( $has_companion ) {
-		$settings = $this->settings;
+	private function render_companion_card( $companion ) {
+		$state       = $companion['state'];
+		$plugin_file = $companion['plugin_file'];
+		$version     = $companion['version'];
+		?>
+		<section class="bpc-card bpc-card-body">
+			<div class="bpc-companion-header">
+				<h2><?php esc_html_e( 'Bulk Password Reset', 'breached-password-check' ); ?></h2>
+				<?php if ( 'active' === $state ) : ?>
+					<span class="bpc-pill bpc-pill--active"><?php esc_html_e( 'Active', 'breached-password-check' ); ?></span>
+				<?php elseif ( 'inactive' === $state ) : ?>
+					<span class="bpc-pill bpc-pill--warning"><?php esc_html_e( 'Installed · Inactive', 'breached-password-check' ); ?></span>
+				<?php elseif ( 'outdated' === $state ) : ?>
+					<span class="bpc-pill bpc-pill--warning"><?php esc_html_e( 'Update needed', 'breached-password-check' ); ?></span>
+				<?php else : ?>
+					<span class="bpc-pill"><?php esc_html_e( 'Optional', 'breached-password-check' ); ?></span>
+				<?php endif; ?>
+			</div>
+			<?php if ( 'active' === $state ) : ?>
+				<p><?php esc_html_e( 'Bulk Password Reset 2.2.0+ is active. Sign-in enforcement can block compromised sign-ins and track completion under Bulk Password Reset.', 'breached-password-check' ); ?></p>
+				<?php
+				if ( current_user_can( 'edit_users' ) ) :
+					$companion_url = method_exists( '\BulkPasswordReset\Admin', 'url' )
+						? \BulkPasswordReset\Admin::url()
+						: admin_url( 'users.php?page=bulk_password_reset' );
+					?>
+					<a class="bpc-author-link" href="<?php echo esc_url( $companion_url ); ?>"><?php esc_html_e( 'Open Bulk Password Reset', 'breached-password-check' ); ?></a>
+				<?php endif; ?>
+			<?php elseif ( 'inactive' === $state ) : ?>
+				<p><?php esc_html_e( 'Bulk Password Reset is installed on this site, but currently deactivated. Activate it to unlock mandatory password resets at sign-in.', 'breached-password-check' ); ?></p>
+				<?php
+				if ( '' !== $plugin_file && current_user_can( 'activate_plugin', $plugin_file ) ) :
+					$activate_url = wp_nonce_url(
+						admin_url( 'plugins.php?action=activate&plugin=' . rawurlencode( $plugin_file ) ),
+						'activate-plugin_' . $plugin_file
+					);
+					?>
+					<a class="bpc-author-link" href="<?php echo esc_url( $activate_url ); ?>"><?php esc_html_e( 'Activate Bulk Password Reset', 'breached-password-check' ); ?></a>
+					<?php
+				elseif ( current_user_can( 'activate_plugins' ) || is_super_admin() ) :
+					$plugins_url = is_multisite()
+						? network_admin_url( 'plugins.php?s=' . rawurlencode( 'Bulk Password Reset' ) )
+						: admin_url( 'plugins.php?s=' . rawurlencode( 'Bulk Password Reset' ) );
+					?>
+					<a class="bpc-author-link" href="<?php echo esc_url( $plugins_url ); ?>"><?php esc_html_e( 'Manage on Plugins screen', 'breached-password-check' ); ?></a>
+				<?php endif; ?>
+			<?php elseif ( 'outdated' === $state ) : ?>
+				<p>
+					<?php
+					echo esc_html(
+						sprintf(
+							/* translators: %s: currently installed Bulk Password Reset version. */
+							__( 'Bulk Password Reset %s is installed. Update to version 2.2.0 or newer to unlock sign-in reset enforcement.', 'breached-password-check' ),
+							'' !== $version ? $version : '< 2.2.0'
+						)
+					);
+					?>
+				</p>
+				<?php
+				if ( current_user_can( 'update_plugins' ) || current_user_can( 'activate_plugins' ) || is_super_admin() ) :
+					$update_url = is_multisite()
+						? network_admin_url( 'plugins.php?s=' . rawurlencode( 'Bulk Password Reset' ) )
+						: admin_url( 'plugins.php?s=' . rawurlencode( 'Bulk Password Reset' ) );
+					?>
+					<a class="bpc-author-link" href="<?php echo esc_url( $update_url ); ?>"><?php esc_html_e( 'Update Bulk Password Reset', 'breached-password-check' ); ?></a>
+				<?php endif; ?>
+			<?php else : ?>
+				<p><?php esc_html_e( 'Pair with the free Bulk Password Reset plugin (2.2.0+) to enforce mandatory password changes at sign-in or reset roles in batches.', 'breached-password-check' ); ?></p>
+				<a class="bpc-author-link" href="https://wordpress.org/plugins/bulk-password-reset/" target="_blank" rel="noopener noreferrer">wordpress.org/plugins/bulk-password-reset <span class="dashicons dashicons-external" aria-hidden="true"></span><span class="screen-reader-text"><?php esc_html_e( '(opens in a new tab)', 'breached-password-check' ); ?></span></a>
+			<?php endif; ?>
+		</section>
+		<?php
+	}
+
+	/**
+	 * Render the three-section settings form.
+	 *
+	 * @param array{state: string, plugin_file: string, version: string} $companion Companion status.
+	 * @return void
+	 */
+	private function render_settings_form( $companion ) {
+		$settings           = $this->settings;
+		$companion_state    = $companion['state'];
+		$has_companion      = 'active' === $companion_state;
+		$paused_enforcement = ! $has_companion && 'require' === $settings['login_action'];
+		$selected_login     = $paused_enforcement ? 'warn' : (string) $settings['login_action'];
 		?>
 		<form class="bpc-card" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post">
 			<input type="hidden" name="action" value="breached_password_check_save">
@@ -252,10 +313,17 @@ final class View {
 				<div class="bpc-section-heading"><span class="bpc-section-number" aria-hidden="true">03</span><h2><?php esc_html_e( 'Existing passwords at sign-in', 'breached-password-check' ); ?></h2></div>
 				<p class="bpc-section-description"><?php esc_html_e( 'WordPress stores irreversible password hashes, so existing passwords can only be checked at the moment a user signs in.', 'breached-password-check' ); ?></p>
 
+				<?php if ( $paused_enforcement ) : ?>
+					<div class="bpc-callout bpc-callout--inline" role="status">
+						<span class="dashicons dashicons-warning" aria-hidden="true"></span>
+						<p><?php esc_html_e( 'Sign-in reset enforcement is paused because Bulk Password Reset 2.2.0+ is not currently active. Affected sign-ins safely receive the dashboard warning until Bulk Password Reset is active again.', 'breached-password-check' ); ?></p>
+					</div>
+				<?php endif; ?>
+
 				<fieldset class="bpc-modes">
 					<legend class="screen-reader-text"><?php esc_html_e( 'Sign-in action', 'breached-password-check' ); ?></legend>
 					<label class="bpc-mode">
-						<input type="radio" name="login_action" value="none" <?php checked( 'none', $settings['login_action'] ); ?>>
+						<input type="radio" name="login_action" value="none" <?php checked( 'none', $selected_login ); ?>>
 						<span class="bpc-mode-content">
 							<span class="bpc-mode-title"><?php esc_html_e( 'Do not check during sign-in', 'breached-password-check' ); ?> <span class="bpc-recommended"><?php esc_html_e( 'Default', 'breached-password-check' ); ?></span></span>
 							<span class="bpc-mode-description"><?php esc_html_e( 'Only screen new and changed passwords. Sign-in requests make zero external API calls.', 'breached-password-check' ); ?></span>
@@ -263,20 +331,24 @@ final class View {
 					</label>
 
 					<label class="bpc-mode">
-						<input type="radio" name="login_action" value="warn" <?php checked( 'warn', $settings['login_action'] ); ?>>
+						<input type="radio" name="login_action" value="warn" <?php checked( 'warn', $selected_login ); ?>>
 						<span class="bpc-mode-content">
 							<span class="bpc-mode-title"><?php esc_html_e( 'Allow sign-in and show a dashboard warning', 'breached-password-check' ); ?></span>
 							<span class="bpc-mode-description"><?php esc_html_e( 'Checks verified passwords at sign-in and displays a reminder with a direct profile link until the user updates their password.', 'breached-password-check' ); ?></span>
 						</span>
 					</label>
 
-					<div class="bpc-mode-group">
+					<div class="bpc-mode-group<?php echo $has_companion ? '' : ' bpc-mode-group--disabled'; ?>">
 						<label class="bpc-mode bpc-mode--enforce">
-							<input type="radio" name="login_action" value="require" <?php checked( 'require', $settings['login_action'] ); ?>>
+							<input type="radio" name="login_action" value="require" <?php checked( 'require', $selected_login ); ?> <?php disabled( ! $has_companion ); ?>>
 							<span class="bpc-mode-content">
 								<span class="bpc-mode-title">
 									<?php esc_html_e( 'Require password reset via Bulk Password Reset', 'breached-password-check' ); ?>
-									<?php if ( ! $has_companion ) : ?>
+									<?php if ( 'inactive' === $companion_state ) : ?>
+										<span class="bpc-optional bpc-optional--warning"><?php esc_html_e( 'Bulk Password Reset is deactivated', 'breached-password-check' ); ?></span>
+									<?php elseif ( 'outdated' === $companion_state ) : ?>
+										<span class="bpc-optional bpc-optional--warning"><?php esc_html_e( 'Update Bulk Password Reset to 2.2.0+', 'breached-password-check' ); ?></span>
+									<?php elseif ( ! $has_companion ) : ?>
 										<span class="bpc-optional"><?php esc_html_e( 'Requires Bulk Password Reset 2.2.0+', 'breached-password-check' ); ?></span>
 									<?php endif; ?>
 								</span>
@@ -284,8 +356,12 @@ final class View {
 									<?php
 									if ( $has_companion ) {
 										esc_html_e( 'Blocks sign-in for non-privileged accounts until they set a new unbreached password. Privileged accounts receive a warning instead.', 'breached-password-check' );
+									} elseif ( 'inactive' === $companion_state ) {
+										esc_html_e( 'Locked while Bulk Password Reset is deactivated. Activate Bulk Password Reset to enable mandatory sign-in resets and automatic reset-email controls.', 'breached-password-check' );
+									} elseif ( 'outdated' === $companion_state ) {
+										esc_html_e( 'Locked because the installed Bulk Password Reset version predates 2.2.0. Update Bulk Password Reset to enable mandatory sign-in resets.', 'breached-password-check' );
 									} else {
-										esc_html_e( 'When Bulk Password Reset 2.2.0+ is active, blocks sign-in until completed. Until installed, affected users safely receive the dashboard warning.', 'breached-password-check' );
+										esc_html_e( 'Locked until the free Bulk Password Reset plugin (2.2.0+) is installed and active.', 'breached-password-check' );
 									}
 									?>
 								</span>
@@ -293,7 +369,7 @@ final class View {
 						</label>
 
 						<label class="bpc-subtoggle">
-							<input type="checkbox" name="send_login_reset_email" value="1" <?php checked( ! empty( $settings['send_login_reset_email'] ) ); ?>>
+							<input type="checkbox" name="send_login_reset_email" value="1" <?php checked( $has_companion && ! empty( $settings['send_login_reset_email'] ) ); ?> <?php disabled( ! $has_companion ); ?>>
 							<span class="bpc-mode-content">
 								<span class="bpc-subtoggle-title"><?php esc_html_e( 'Automatically send a password-reset email when blocking sign-in', 'breached-password-check' ); ?></span>
 								<span class="bpc-subtoggle-description"><?php esc_html_e( 'Leave unchecked (recommended) so users request their own link via “Lost your password?” without automated bots triggering reset emails.', 'breached-password-check' ); ?></span>
