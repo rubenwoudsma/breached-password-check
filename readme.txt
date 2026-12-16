@@ -42,7 +42,7 @@ Breached Password Check has zero required plugin dependencies. When installed al
 
 This plugin connects to the **Have I Been Pwned — Pwned Passwords v3 range API** (`https://api.pwnedpasswords.com/range/{5-char-prefix}`) to check whether a candidate password appears in known public data breaches.
 
-* **When it is contacted:** Only when Pwned Passwords checks are enabled under **Users → Breached Password Check**:
+* **When it is contacted:** Only when Pwned Passwords checks are enabled under **Users → Breached Passwords**:
   1. From the browser (`assets/password-check.js`) after a short typing pause on WordPress Profile, Edit User, Add User, and Reset Password fields to display live inline breach feedback.
   2. From the WordPress server (`includes/class-hibp-client.php`) when a user submits a password on an enabled surface (password reset, profile/account update, registration, or optional verified sign-in), or when an administrator clicks **Test API connection** (which sends the fixed public documentation prefix `5BAA6`).
 * **What data is sent:** Only the first 5 uppercase hexadecimal characters of the SHA-1 hash of the candidate password, together with standard HTTPS headers (`Add-Padding: true` and `Accept: text/plain`). Plaintext passwords, full password hashes, usernames, email addresses, and site-usage telemetry are never sent.
@@ -52,11 +52,11 @@ This plugin connects to the **Have I Been Pwned — Pwned Passwords v3 range API
 
 1. Upload the `breached-password-check` folder to `/wp-content/plugins/`, or install the plugin through the WordPress **Plugins** screen.
 2. Activate **Breached Password Check** through the **Plugins** menu.
-3. Open **Users → Breached Password Check** to review your breach threshold, protected forms, optional sign-in action, email preference, and API connectivity self-test.
+3. Open **Users → Breached Passwords** to review your breach threshold, protected forms, optional sign-in action, email preference, and API connectivity self-test.
 
 == Screenshots ==
 
-1. Configure breach thresholds, protected password surfaces, sign-in policies, and automatic reset-email preferences under Users → Breached Password Check.
+1. Configure breach thresholds, protected password surfaces, sign-in policies, and automatic reset-email preferences under Users → Breached Passwords.
 2. Live debounced feedback on the WordPress Profile password meter flags breached passwords immediately, suppresses the weak-password override, and disables saving.
 3. Verify outbound k-anonymity range connectivity (5BAA6) while keeping standard WordPress security notices cleanly above the plugin interface.
 
@@ -72,7 +72,7 @@ Never. Only the first 5 hexadecimal characters of a SHA-1 hash are sent over HTT
 
 = Why is automatic reset-email sending turned off by default for blocked sign-ins? =
 
-Leaving automatic emails unchecked protects your mail reputation if automated bots test leaked credentials against your login form: sign-in is still blocked immediately, and legitimate users click *Lost your password?* to request a single-use reset link. You can enable automatic reset emails at any time in Section 03 of **Users → Breached Password Check**.
+Leaving automatic emails unchecked protects your mail reputation if automated bots test leaked credentials against your login form: sign-in is still blocked immediately, and legitimate users click *Lost your password?* to request a single-use reset link. You can enable automatic reset emails at any time in Section 03 of **Users → Breached Passwords**.
 
 = What happens if Have I Been Pwned is unreachable? =
 
@@ -84,7 +84,7 @@ No—and that is good news. WordPress stores salted one-way password hashes (`bc
 
 = How does multisite work? =
 
-Only network super administrators can view or change **Users → Breached Password Check**. Settings are stored per site without autoloading.
+Only network super administrators can view or change **Users → Breached Passwords**. Settings are stored per site without autoloading.
 
 == Changelog ==
 
@@ -94,7 +94,7 @@ Only network super administrators can view or change **Users → Breached Passwo
 * Live debounced Web Crypto password-meter feedback on Profile, Edit User, Add User, and Reset Password screens (flags breached passwords inline, hides weak-password bypass, and disables submit).
 * Server-side screening across WordPress and WooCommerce password resets, profile and admin user updates, REST API `/wp/v2/users`, and account creation/registration forms.
 * Configurable minimum breach count and optional sign-in policies: disabled by default, non-blocking dashboard reminder, or reset enforcement via Bulk Password Reset 2.2.0+ (detecting active, deactivated, outdated, or uninstalled companion status and locking dependent sign-in controls until active).
-* Scoped administration screen under **Users → Breached Password Check** with live `5BAA6` connectivity self-test and clean uninstall cleanup.
+* Scoped administration screen under **Users → Breached Passwords** with live `5BAA6` connectivity self-test and clean uninstall cleanup.
 
 == Upgrade Notice ==
 

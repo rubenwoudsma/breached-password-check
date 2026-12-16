@@ -51,7 +51,7 @@ final class Admin {
 	}
 
 	/**
-	 * Return the canonical URL for Users -> Breached Password Check.
+	 * Return the canonical URL for Users -> Breached Passwords.
 	 *
 	 * @return string
 	 */
@@ -72,7 +72,9 @@ final class Admin {
 	}
 
 	/**
-	 * Register Users -> Breached Password Check for authorized administrators.
+	 * Register Users -> Breached Passwords for authorized administrators.
+	 *
+	 * Uses a compact menu label so it fits on a single line in WordPress's 160px sidebar.
 	 *
 	 * @return void
 	 */
@@ -82,7 +84,7 @@ final class Admin {
 		}
 		add_users_page(
 			__( 'Breached Password Check', 'breached-password-check' ),
-			__( 'Breached Password Check', 'breached-password-check' ),
+			__( 'Breached Passwords', 'breached-password-check' ),
 			'manage_options',
 			self::PAGE_SLUG,
 			array( $this, 'render_page' )

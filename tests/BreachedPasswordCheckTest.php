@@ -404,6 +404,19 @@ final class BreachedPasswordCheckTest extends TestCase {
         wp_set_current_user($admin->ID);
         self::assertTrue(Admin::current_user_can_manage());
 
+        if (!function_exists('add_users_page')) {
+            require_once ABSPATH . 'wp-admin/includes/plugin.php';
+        }
+        (new Admin(new Hibp_Client()))->register_menu();
+        $users_submenu = $GLOBALS['submenu']['users.php'] ?? [];
+        $matched_menu = array_values(array_filter(
+            $users_submenu,
+            static fn(array $item): bool => ($item[2] ?? '') === Admin::PAGE_SLUG
+        ));
+        self::assertNotEmpty($matched_menu);
+        self::assertSame('Breached Passwords', $matched_menu[0][0]);
+        self::assertSame('Breached Password Check', $matched_menu[0][3]);
+
         if (is_multisite()) {
             $site_admin = $this->create_user('administrator');
             wp_set_current_user($site_admin->ID);
