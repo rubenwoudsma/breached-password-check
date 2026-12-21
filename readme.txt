@@ -1,10 +1,10 @@
-=== Breached Password Check – Block Compromised & Pwned Passwords ===
+=== Breached Password Check ===
 Contributors: rubenw
 Tags: password, security, hibp, pwned, login
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -88,6 +88,10 @@ Only network super administrators can view or change **Users → Breached Passwo
 
 == Changelog ==
 
+= 1.0.1 =
+* Align the `readme.txt` display title with the plugin header (`Breached Password Check`) and remove third-party service names from the title.
+* Include the complete gettext translation catalog (`languages/breached-password-check.pot`) and automated `.pot` completeness check.
+
 = 1.0.0 =
 * Initial release of Breached Password Check.
 * Privacy-preserving Have I Been Pwned `k`-anonymity range lookups (`Add-Padding: true`, 5-character SHA-1 prefix only, strict fail-open timeout handling, zero database hash storage).
@@ -97,6 +101,9 @@ Only network super administrators can view or change **Users → Breached Passwo
 * Scoped administration screen under **Users → Breached Passwords** with live `5BAA6` connectivity self-test and clean uninstall cleanup.
 
 == Upgrade Notice ==
+
+= 1.0.1 =
+Aligns directory display metadata with the plugin header and includes the complete translation catalog.
 
 = 1.0.0 =
 Initial release. Screens new and reset passwords against Have I Been Pwned range checks with live meter feedback and zero password exposure.
