@@ -8,11 +8,11 @@
  * Also included by package.php before it builds an installable ZIP.
  * This command-line development tool is excluded from the plugin package.
  *
- * @package BreachedPasswordCheck
+ * @package WoudloperBreachedPasswordCheck
  */
 
 $root = dirname(__DIR__);
-$plugin = file_get_contents($root . '/breached-password-check.php');
+$plugin = file_get_contents($root . '/woudloper-breached-password-check.php');
 $readme = file_get_contents($root . '/readme.txt');
 $errors = [];
 $field = static function (string $text, string $name): string {
@@ -29,13 +29,13 @@ if ($field($readme, 'Stable tag') !== $version) { $errors[] = 'Stable tag and PH
 foreach (['Requires at least', 'Requires PHP'] as $name) {
     if ($field($plugin, $name) === '' || $field($plugin, $name) !== $field($readme, $name)) { $errors[] = "$name differs between headers and readme."; }
 }
-if (!preg_match("/define\( 'BREACHED_PASSWORD_CHECK_VERSION', '" . preg_quote($version, '/') . "' \);/", $plugin)) { $errors[] = 'BREACHED_PASSWORD_CHECK_VERSION differs from the plugin header.'; }
+if (!preg_match("/define\( 'WOUDLOPER_BREACHED_PASSWORD_CHECK_VERSION', '" . preg_quote($version, '/') . "' \);/", $plugin)) { $errors[] = 'WOUDLOPER_BREACHED_PASSWORD_CHECK_VERSION differs from the plugin header.'; }
 if (!preg_match('/^== External services ==$/mi', $readme)) { $errors[] = 'readme.txt must document Have I Been Pwned under == External services ==.'; }
 preg_match('/== Changelog ==\s*=\s*([^=]+?)\s*=/i', $readme, $changelog);
 if (trim($changelog[1] ?? '') !== $version) { $errors[] = 'First changelog entry must match the release.'; }
 $blocks = preg_split('/\R\s*\R/', trim($readme));
 if (strlen($blocks[1] ?? '') > 150) { $errors[] = 'The short description is longer than 150 bytes.'; }
-$pot = is_file($root . '/languages/breached-password-check.pot') ? (string) file_get_contents($root . '/languages/breached-password-check.pot') : '';
+$pot = is_file($root . '/languages/woudloper-breached-password-check.pot') ? (string) file_get_contents($root . '/languages/woudloper-breached-password-check.pot') : '';
 if (!str_contains($pot, '"Project-Id-Version: ' . $plugin_name . ' ' . $version . '\n"')) {
     $errors[] = 'POT Project-Id-Version must match plugin name and version.';
 }
@@ -57,7 +57,7 @@ foreach (['Plugin Name', 'Plugin URI', 'Description', 'Author', 'Author URI'] as
     }
 }
 $i18n_fns = ['__', 'esc_html__', 'esc_html_e', 'esc_attr__', 'esc_attr_e', '_e'];
-$php_sources = array_merge([$root . '/breached-password-check.php', $root . '/uninstall.php'], glob($root . '/includes/*.php') ?: []);
+$php_sources = array_merge([$root . '/woudloper-breached-password-check.php', $root . '/uninstall.php'], glob($root . '/includes/*.php') ?: []);
 foreach ($php_sources as $php_file) {
     $tokens = token_get_all((string) file_get_contents($php_file));
     $count = count($tokens);
@@ -90,7 +90,7 @@ foreach ($php_sources as $php_file) {
                     : stripcslashes($inner);
             }
         }
-        if (($string_args[1] ?? '') === 'breached-password-check' && isset($string_args[0]) && !isset($pot_msgids[$string_args[0]])) {
+        if (($string_args[1] ?? '') === 'woudloper-breached-password-check' && isset($string_args[0]) && !isset($pot_msgids[$string_args[0]])) {
             $rel = str_replace('\\', '/', substr($php_file, strlen($root) + 1));
             $errors[] = "Missing POT entry in $rel: " . $string_args[0];
         }

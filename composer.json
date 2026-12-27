@@ -18,7 +18,7 @@
   "scripts": {
     "lint": "php scripts/lint.php",
     "standards": "phpcs",
-    "compatibility": "phpcs --standard=PHPCompatibilityWP --runtime-set testVersion 8.2- --extensions=php breached-password-check.php includes uninstall.php",
+    "compatibility": "phpcs --standard=PHPCompatibilityWP --runtime-set testVersion 8.2- --extensions=php woudloper-breached-password-check.php includes uninstall.php",
     "test": "phpunit",
     "metadata": "php scripts/check-release.php",
     "package": "php scripts/package.php"

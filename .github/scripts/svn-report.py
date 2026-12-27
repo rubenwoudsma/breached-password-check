@@ -14,7 +14,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 
-SLUG = "breached-password-check"
+SLUG = "woudloper-breached-password-check"
 
 
 def manifest(directory):
@@ -122,7 +122,7 @@ def create_report(workspace, working_copy):
         report["success"] = False
         report["problems"].append(str(error))
     heading = "SVN upload preparation" if dry_run else "SVN upload result"
-    lines = [f"# Breached Password Check — {heading}", "",
+    lines = [f"# Woudloper Breached Password Check — {heading}", "",
              "**✅ Preparation completed. No SVN commit was performed.**" if dry_run and report["success"] else
              "**✅ SVN action completed and the working copy matches the package.**" if report["success"] else
              "**❌ Preparation/upload did not complete. Review the problems below and the job log.**", "",

@@ -137,8 +137,8 @@ jobs:
       - uses: WordPress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e # v1
         id: plugin_check
         with:
-          build-dir: build/breached-password-check
-          slug: breached-password-check
+          build-dir: build/woudloper-breached-password-check
+          slug: woudloper-breached-password-check
       - name: Record Plugin Check result
         if: ${{ always() }}
         env:

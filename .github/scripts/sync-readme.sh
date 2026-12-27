@@ -14,7 +14,7 @@ fi
 
 checkout=$(mktemp -d)
 trap 'rm -rf -- "$checkout"' EXIT
-repository='https://plugins.svn.wordpress.org/breached-password-check'
+repository='https://plugins.svn.wordpress.org/woudloper-breached-password-check'
 
 # Do not create missing tags, and do not fetch or modify plugin code or assets.
 svn checkout --non-interactive --depth empty "$repository" "$checkout"
@@ -49,4 +49,4 @@ fi
 : "${SVN_PASSWORD:?Configure SVN_PASSWORD}"
 svn commit "${targets[@]}" --non-interactive --no-auth-cache \
   --username "$SVN_USERNAME" --password "$SVN_PASSWORD" \
-  --message "Update Breached Password Check $release readme"
+  --message "Update Woudloper Breached Password Check $release readme"

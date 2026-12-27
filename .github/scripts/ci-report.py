@@ -254,7 +254,7 @@ def summarize(directory, needs, profile="stable"):
     server = os.environ.get("GITHUB_SERVER_URL", "https://github.com")
     run_url = f"{server}/{os.environ.get('GITHUB_REPOSITORY', '')}/actions/runs/{os.environ.get('GITHUB_RUN_ID', '')}"
     title = "test and security overview" if stable else "pre-release compatibility overview"
-    lines = [f"# Breached Password Check — {title}", "",
+    lines = [f"# Woudloper Breached Password Check — {title}", "",
              "**✅ All checks passed.**" if success else "**❌ Checks failed or results are incomplete. See the details below.**", "",
              f"Revision: `{cell(os.environ.get('GITHUB_SHA', ''))}` · [Open run and job logs]({run_url})", "",
              "## Test environments", "", "Database: MySQL 8.0. Versions below are recorded from each installed environment.", "",

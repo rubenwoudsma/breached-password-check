@@ -15,7 +15,7 @@ import zipfile
 
 
 REPOSITORY = "rubenwoudsma/breached-password-check"
-SLUG = "breached-password-check"
+SLUG = "woudloper-breached-password-check"
 
 
 def digest(path):
@@ -66,7 +66,7 @@ def package_files(package):
 
 
 def source_files(workspace):
-    paths = ["breached-password-check.php", "uninstall.php", "readme.txt", "LICENSE",
+    paths = ["woudloper-breached-password-check.php", "uninstall.php", "readme.txt", "LICENSE",
              "assets/admin.css", "assets/admin-settings.js", "assets/password-check.js", "assets/ruben-woudsma-logo.png", "assets/plugin-icon.png"]
     for directory in ("includes", "languages"):
         for path in (workspace / directory).rglob("*"):
@@ -92,7 +92,7 @@ def prepare(workspace, version):
     if not re.fullmatch(r"[0-9a-f]{40}", source_sha):
         raise ValueError("Expected the tested source commit SHA")
     readme = (workspace / "readme.txt").read_text(encoding="utf-8")
-    plugin = (workspace / "breached-password-check.php").read_text(encoding="utf-8")
+    plugin = (workspace / "woudloper-breached-password-check.php").read_text(encoding="utf-8")
     if field(plugin, "Version") != version or field(readme, "Stable tag") != version:
         raise ValueError("Release version differs from plugin/readme metadata")
     changelog = changes(readme, version)
@@ -101,7 +101,7 @@ def prepare(workspace, version):
     if files != source_files(workspace):
         raise ValueError("The CI package differs from the reviewed runtime source")
     package_sha = digest(package)
-    marker = f"<!-- breached-password-check-release:{source_sha} -->"
+    marker = f"<!-- woudloper-breached-password-check-release:{source_sha} -->"
     notes = (f"{marker}\n\n## Changes in {version}\n\n{changelog}\n\n"
              f"## Installation\n\nDownload **{package.name}** from this release's Assets and install it using "
              "WordPress → Plugins → Add New Plugin → Upload Plugin.\n\n"
@@ -190,20 +190,20 @@ def publish(directory):
     if release and not release["draft"]:
         if not (release.get("body") or "").strip():
             raise ValueError("Existing published release has no release notes")
-        if f"<!-- breached-password-check-release:{data['source_sha']} -->" not in release["body"]:
+        if f"<!-- woudloper-breached-password-check-release:{data['source_sha']} -->" not in release["body"]:
             raise ValueError("Existing published release is not associated with the tested commit")
         verify_assets(data, exact=False)
         summary(f"## GitHub Release {version}\n\nExisting published release and assets match the tested runtime. "
                 f"They were left unchanged.\n\n{release['html_url']}")
         return
-    if release and f"<!-- breached-password-check-release:{data['source_sha']} -->" not in (release.get("body") or ""):
+    if release and f"<!-- woudloper-breached-password-check-release:{data['source_sha']} -->" not in (release.get("body") or ""):
         raise ValueError("Existing draft was not prepared by this workflow for the tested commit")
     if not release:
         gh("release", "create", version, "--repo", REPOSITORY, "--verify-tag", "--draft",
-           "--title", f"Breached Password Check {version}", "--notes-file", directory / "notes.md")
+           "--title", f"Woudloper Breached Password Check {version}", "--notes-file", directory / "notes.md")
     else:
         gh("release", "edit", version, "--repo", REPOSITORY, "--draft",
-           "--title", f"Breached Password Check {version}", "--notes-file", directory / "notes.md")
+           "--title", f"Woudloper Breached Password Check {version}", "--notes-file", directory / "notes.md")
     upload = ["release", "upload", version, "--repo", REPOSITORY,
               directory / data["package"], directory / "SHA256SUMS.txt"]
     if release:

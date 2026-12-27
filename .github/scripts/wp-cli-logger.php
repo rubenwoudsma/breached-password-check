@@ -8,7 +8,7 @@
  * without changing PHP diagnostic settings or the CLI's failure exit codes.
  * Excluded from the installable plugin package.
  *
- * @package BreachedPasswordCheck
+ * @package WoudloperBreachedPasswordCheck
  */
 
 WP_CLI::set_logger(new class(false) extends \WP_CLI\Loggers\Regular {

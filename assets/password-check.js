@@ -7,7 +7,7 @@
 ( function () {
 	'use strict';
 
-	const cfg = window.bpcPasswordCheck || null;
+	const cfg = window.woudloperBpcPasswordCheck || null;
 	if ( ! cfg || ! window.crypto || ! window.crypto.subtle || typeof window.fetch !== 'function' ) {
 		return;
 	}

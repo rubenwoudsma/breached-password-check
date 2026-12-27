@@ -1,17 +1,17 @@
 <?php
 /**
- * Integration tests for Breached Password Check on a disposable WordPress installation.
+ * Integration tests for Woudloper Breached Password Check on a disposable WordPress installation.
  *
- * @package BreachedPasswordCheck
+ * @package WoudloperBreachedPasswordCheck
  */
 
 declare(strict_types=1);
 
-use BreachedPasswordCheck\Admin;
-use BreachedPasswordCheck\Guard;
-use BreachedPasswordCheck\Hibp_Client;
-use BreachedPasswordCheck\Settings;
-use BreachedPasswordCheck\View;
+use WoudloperBreachedPasswordCheck\Admin;
+use WoudloperBreachedPasswordCheck\Guard;
+use WoudloperBreachedPasswordCheck\Hibp_Client;
+use WoudloperBreachedPasswordCheck\Settings;
+use WoudloperBreachedPasswordCheck\View;
 use PHPUnit\Framework\TestCase;
 
 final class BreachedPasswordCheckTest extends TestCase {
@@ -50,9 +50,9 @@ final class BreachedPasswordCheckTest extends TestCase {
         delete_option(Settings::OPTION_NAME);
         delete_metadata('user', 0, Settings::NOTICE_META_KEY, '', true);
         wp_set_current_user(0);
-        wp_dequeue_script('breached-password-check-meter');
-        wp_dequeue_script('breached-password-check-settings');
-        wp_dequeue_style('breached-password-check-admin');
+        wp_dequeue_script('woudloper-breached-password-check-meter');
+        wp_dequeue_script('woudloper-breached-password-check-settings');
+        wp_dequeue_style('woudloper-breached-password-check-admin');
         wp_cache_delete('plugins', 'plugins');
 
         add_filter('pre_http_request', [$this, 'intercept_http'], 10, 3);
@@ -67,9 +67,9 @@ final class BreachedPasswordCheckTest extends TestCase {
         $_GET = [];
         $_REQUEST = [];
         wp_set_current_user(0);
-        wp_dequeue_script('breached-password-check-meter');
-        wp_dequeue_script('breached-password-check-settings');
-        wp_dequeue_style('breached-password-check-admin');
+        wp_dequeue_script('woudloper-breached-password-check-meter');
+        wp_dequeue_script('woudloper-breached-password-check-settings');
+        wp_dequeue_style('woudloper-breached-password-check-admin');
         wp_cache_delete('plugins', 'plugins');
 
         foreach ($this->created_blogs as $blog_id) {
@@ -315,32 +315,32 @@ final class BreachedPasswordCheckTest extends TestCase {
         $admin = new Admin(new Hibp_Client());
 
         $admin->enqueue_admin_assets('index.php');
-        self::assertFalse(wp_script_is('breached-password-check-meter', 'enqueued'));
-        self::assertFalse(wp_script_is('breached-password-check-settings', 'enqueued'));
+        self::assertFalse(wp_script_is('woudloper-breached-password-check-meter', 'enqueued'));
+        self::assertFalse(wp_script_is('woudloper-breached-password-check-settings', 'enqueued'));
 
         $admin->enqueue_admin_assets('users_page_' . Admin::PAGE_SLUG);
-        self::assertTrue(wp_script_is('breached-password-check-settings', 'enqueued'));
-        self::assertFalse(wp_script_is('breached-password-check-meter', 'enqueued'));
-        wp_dequeue_script('breached-password-check-settings');
+        self::assertTrue(wp_script_is('woudloper-breached-password-check-settings', 'enqueued'));
+        self::assertFalse(wp_script_is('woudloper-breached-password-check-meter', 'enqueued'));
+        wp_dequeue_script('woudloper-breached-password-check-settings');
 
         $admin->enqueue_admin_assets('profile.php');
-        self::assertTrue(wp_script_is('breached-password-check-meter', 'enqueued'));
-        wp_dequeue_script('breached-password-check-meter');
+        self::assertTrue(wp_script_is('woudloper-breached-password-check-meter', 'enqueued'));
+        wp_dequeue_script('woudloper-breached-password-check-meter');
 
         $admin->enqueue_admin_assets('user-new.php');
-        self::assertTrue(wp_script_is('breached-password-check-meter', 'enqueued'));
-        wp_dequeue_script('breached-password-check-meter');
+        self::assertTrue(wp_script_is('woudloper-breached-password-check-meter', 'enqueued'));
+        wp_dequeue_script('woudloper-breached-password-check-meter');
 
         $_REQUEST['action'] = 'rp';
         $admin->enqueue_login_assets();
-        self::assertTrue(wp_script_is('breached-password-check-meter', 'enqueued'));
-        wp_dequeue_script('breached-password-check-meter');
+        self::assertTrue(wp_script_is('woudloper-breached-password-check-meter', 'enqueued'));
+        wp_dequeue_script('woudloper-breached-password-check-meter');
 
         Settings::save(array_merge(Settings::defaults(), ['check_profile' => false, 'check_reset' => false]));
         $admin->enqueue_admin_assets('profile.php');
-        self::assertFalse(wp_script_is('breached-password-check-meter', 'enqueued'));
+        self::assertFalse(wp_script_is('woudloper-breached-password-check-meter', 'enqueued'));
         $admin->enqueue_login_assets();
-        self::assertFalse(wp_script_is('breached-password-check-meter', 'enqueued'));
+        self::assertFalse(wp_script_is('woudloper-breached-password-check-meter', 'enqueued'));
     }
 
     public function test_signin_skips_invalid_passwords_and_application_passwords(): void {
@@ -415,7 +415,7 @@ final class BreachedPasswordCheckTest extends TestCase {
         ));
         self::assertNotEmpty($matched_menu);
         self::assertSame('Breached Passwords', $matched_menu[0][0]);
-        self::assertSame('Breached Password Check', $matched_menu[0][3]);
+        self::assertSame('Woudloper Breached Password Check', $matched_menu[0][3]);
 
         if (is_multisite()) {
             $site_admin = $this->create_user('administrator');
@@ -456,7 +456,7 @@ final class BreachedPasswordCheckTest extends TestCase {
         ob_start();
         (new View(Settings::get(), 'probe-ok', $probe['entries'], 200))->render();
         $page_html = (string) ob_get_clean();
-        self::assertStringContainsString('Breached Password Check', $page_html);
+        self::assertStringContainsString('Woudloper Breached Password Check', $page_html);
         self::assertStringContainsString('Free. Every feature.', $page_html);
         self::assertStringContainsString('send_login_reset_email', $page_html);
         $anchor_pos = strpos($page_html, 'class="wp-header-end"');
@@ -620,7 +620,7 @@ PHP);
             self::assertInstanceOf(WP_Error::class, $blocked_no_mail);
             self::assertSame('bpr_password_change_required', $blocked_no_mail->get_error_code());
             self::assertStringContainsString('Lost your password?', $blocked_no_mail->get_error_message());
-            self::assertSame('breached-password-check', \BulkPasswordReset\Requirements::$pending[$subscriber->ID] ?? null);
+            self::assertSame('woudloper-breached-password-check', \BulkPasswordReset\Requirements::$pending[$subscriber->ID] ?? null);
             self::assertCount(0, $this->mails, 'No automatic reset email may be sent when send_login_reset_email is false.');
 
             // 2. Enable send_login_reset_email = true: mail failure falls back to warning without locking out.

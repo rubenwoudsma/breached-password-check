@@ -2,10 +2,10 @@
 /**
  * Privacy-preserving Have I Been Pwned k-anonymity range client.
  *
- * @package BreachedPasswordCheck
+ * @package WoudloperBreachedPasswordCheck
  */
 
-namespace BreachedPasswordCheck;
+namespace WoudloperBreachedPasswordCheck;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -72,7 +72,7 @@ final class Hibp_Client {
 			);
 		}
 
-		$effective_threshold = (int) apply_filters( 'breached_password_check_threshold', max( 1, (int) $threshold ) );
+		$effective_threshold = (int) apply_filters( 'woudloper_breached_password_check_threshold', max( 1, (int) $threshold ) );
 		$effective_threshold = max( Settings::MIN_THRESHOLD, min( Settings::MAX_THRESHOLD, $effective_threshold ) );
 
 		return array(
@@ -170,9 +170,9 @@ final class Hibp_Client {
 				'Add-Padding' => 'true',
 				'Accept'      => 'text/plain',
 			),
-			'user-agent'  => 'WordPress-BreachedPasswordCheck/' . BREACHED_PASSWORD_CHECK_VERSION,
+			'user-agent'  => 'WordPress-WoudloperBreachedPasswordCheck/' . WOUDLOPER_BREACHED_PASSWORD_CHECK_VERSION,
 		);
-		$args         = apply_filters( 'breached_password_check_http_args', $default_args );
+		$args         = apply_filters( 'woudloper_breached_password_check_http_args', $default_args );
 		if ( ! is_array( $args ) ) {
 			$args = $default_args;
 		}

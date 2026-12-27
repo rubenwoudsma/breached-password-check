@@ -1,5 +1,5 @@
 /**
- * Progressive enhancement for Users -> Breached Password Check settings.
+ * Progressive enhancement for Users -> Breached Passwords settings.
  *
  * Keeps the automatic reset-email sub-option disabled unless the
  * "Require password reset via Bulk Password Reset" policy is available and selected.

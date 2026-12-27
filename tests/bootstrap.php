@@ -16,7 +16,7 @@ require_once ABSPATH . 'wp-admin/includes/template.php';
 if (is_multisite()) {
     require_once ABSPATH . 'wp-admin/includes/ms.php';
 }
-require_once dirname(__DIR__) . '/breached-password-check.php';
+require_once dirname(__DIR__) . '/woudloper-breached-password-check.php';
 
 // Record the settings in the actual PHPUnit process, not only a WP-CLI process.
 $debugReport = getenv('BPC_CI_DEBUG_REPORT');

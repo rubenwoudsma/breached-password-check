@@ -29,7 +29,7 @@ class GithubReleaseTest(unittest.TestCase):
         self.workspace = self.root / "workspace"
         self.workspace.mkdir()
         values = {
-            "breached-password-check.php": f"<?php\n/**\n * Version: {FIXTURE_VERSION}\n */\n",
+            "woudloper-breached-password-check.php": f"<?php\n/**\n * Version: {FIXTURE_VERSION}\n */\n",
             "readme.txt": f"Stable tag: {FIXTURE_VERSION}\nRequires at least: 6.8\nRequires PHP: 8.2\n\n== Changelog ==\n\n"
                           f"= {FIXTURE_VERSION} =\n* Padded range lookups.\n* Protect privileged accounts.\n\n= 9.8.6 =\n* Historical release.\n\n"
                           f"== Upgrade Notice ==\n= {FIXTURE_VERSION} =\nReview settings.\n",
@@ -37,17 +37,17 @@ class GithubReleaseTest(unittest.TestCase):
             "assets/admin.css": ".plugin {}\n", "assets/admin-settings.js": "// settings\n", "assets/password-check.js": "// meter\n",
             "assets/ruben-woudsma-logo.png": "fixture-logo",
             "assets/plugin-icon.png": "fixture-plugin-icon",
-            "includes/class-service.php": "<?php // service\n", "languages/breached-password-check.pot": "fixture catalog\n",
+            "includes/class-service.php": "<?php // service\n", "languages/woudloper-breached-password-check.pot": "fixture catalog\n",
         }
         for name, value in values.items():
             path = self.workspace / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(value, encoding="utf-8")
-        self.input = self.workspace / f"release-input/breached-password-check-{FIXTURE_VERSION}.zip"
+        self.input = self.workspace / f"release-input/woudloper-breached-password-check-{FIXTURE_VERSION}.zip"
         self.input.parent.mkdir()
         with zipfile.ZipFile(self.input, "w") as archive:
             for name in values:
-                archive.write(self.workspace / name, "breached-password-check/" + name)
+                archive.write(self.workspace / name, "woudloper-breached-password-check/" + name)
         self.env = patch.dict(os.environ, {"GITHUB_SHA": SHA, "GITHUB_REPOSITORY": RELEASE.REPOSITORY,
                               "GITHUB_EVENT_NAME": "push", "GITHUB_REF": f"refs/tags/{FIXTURE_VERSION}",
                               "GITHUB_STEP_SUMMARY": str(self.root / "summary.md")})
@@ -77,7 +77,7 @@ class GithubReleaseTest(unittest.TestCase):
 
     def test_ci_package_cannot_contain_development_or_changed_runtime_files(self):
         with zipfile.ZipFile(self.input, "a") as archive:
-            archive.writestr("breached-password-check/tests/test.php", "development-only")
+            archive.writestr("woudloper-breached-password-check/tests/test.php", "development-only")
         with self.assertRaisesRegex(ValueError, "differs from the reviewed runtime"):
             RELEASE.prepare(self.workspace, FIXTURE_VERSION)
 

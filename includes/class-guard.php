@@ -2,10 +2,10 @@
 /**
  * Password-screening hooks across reset, profile, registration, REST, and sign-in flows.
  *
- * @package BreachedPasswordCheck
+ * @package WoudloperBreachedPasswordCheck
  */
 
-namespace BreachedPasswordCheck;
+namespace WoudloperBreachedPasswordCheck;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -13,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
 final class Guard {
 
 	/** Error code returned when a candidate password appears in known breaches. */
-	public const ERROR_CODE = 'breached_password_check_breached';
+	public const ERROR_CODE = 'woudloper_breached_password_check_breached';
 
 	/**
 	 * Shared Have I Been Pwned range client.
@@ -85,7 +85,7 @@ final class Guard {
 		$candidate = '';
 		if ( $result['breached'] ) {
 			$errors->add( self::ERROR_CODE, $this->error_message( $result['count'] ) );
-			do_action( 'breached_password_check_detected', (int) $user->ID, 'reset', (int) $result['count'] );
+			do_action( 'woudloper_breached_password_check_detected', (int) $user->ID, 'reset', (int) $result['count'] );
 		}
 	}
 
@@ -114,7 +114,7 @@ final class Guard {
 		if ( $result['breached'] ) {
 			$errors->add( self::ERROR_CODE, $this->error_message( $result['count'] ) );
 			$user_id = isset( $user->ID ) ? (int) $user->ID : 0;
-			do_action( 'breached_password_check_detected', $user_id, $update ? 'profile' : 'registration', (int) $result['count'] );
+			do_action( 'woudloper_breached_password_check_detected', $user_id, $update ? 'profile' : 'registration', (int) $result['count'] );
 		}
 	}
 
@@ -150,7 +150,7 @@ final class Guard {
 		if ( $result['breached'] ) {
 			$errors->add( self::ERROR_CODE, $this->error_message( $result['count'] ) );
 			$user_id = is_object( $user ) && isset( $user->ID ) ? (int) $user->ID : 0;
-			do_action( 'breached_password_check_detected', $user_id, 'woocommerce_profile', (int) $result['count'] );
+			do_action( 'woudloper_breached_password_check_detected', $user_id, 'woocommerce_profile', (int) $result['count'] );
 		}
 	}
 
@@ -185,7 +185,7 @@ final class Guard {
 		}
 
 		$user_id = $is_existing ? (int) $prepared_user->ID : 0;
-		do_action( 'breached_password_check_detected', $user_id, 'rest', (int) $result['count'] );
+		do_action( 'woudloper_breached_password_check_detected', $user_id, 'rest', (int) $result['count'] );
 
 		return new \WP_Error(
 			self::ERROR_CODE,
@@ -277,7 +277,7 @@ final class Guard {
 
 		$user_id    = (int) $user->ID;
 		$send_email = ! empty( $settings['send_login_reset_email'] );
-		do_action( 'breached_password_check_detected', $user_id, 'login', (int) $result['count'] );
+		do_action( 'woudloper_breached_password_check_detected', $user_id, 'login', (int) $result['count'] );
 
 		if ( 'require' === $settings['login_action'] && $this->delegate_login_requirement( $user, $send_email ) ) {
 			delete_user_meta( $user_id, Settings::NOTICE_META_KEY );
@@ -286,7 +286,7 @@ final class Guard {
 					'bpr_password_change_required',
 					sprintf(
 						/* translators: %s: URL to the WordPress Lost Password screen. */
-						__( '<strong>Security notice:</strong> Your password has appeared in a known public data breach and must be changed before signing in. Use <a href="%s">Lost your password?</a> to request a reset link.', 'breached-password-check' ),
+						__( '<strong>Security notice:</strong> Your password has appeared in a known public data breach and must be changed before signing in. Use <a href="%s">Lost your password?</a> to request a reset link.', 'woudloper-breached-password-check' ),
 						esc_url( wp_lostpassword_url() )
 					)
 				);
@@ -362,7 +362,7 @@ final class Guard {
 			}
 		}
 
-		$recorded = \BulkPasswordReset\Requirements::require_for_login_policy( $user_id, 'breached-password-check' );
+		$recorded = \BulkPasswordReset\Requirements::require_for_login_policy( $user_id, 'woudloper-breached-password-check' );
 		return ! is_wp_error( $recorded ) && ! empty( $recorded );
 	}
 
@@ -404,7 +404,7 @@ final class Guard {
 		$candidate = '';
 		if ( $result['breached'] ) {
 			$errors->add( self::ERROR_CODE, $this->error_message( $result['count'] ) );
-			do_action( 'breached_password_check_detected', 0, 'registration', (int) $result['count'] );
+			do_action( 'woudloper_breached_password_check_detected', 0, 'registration', (int) $result['count'] );
 		}
 		return $errors;
 	}
@@ -439,7 +439,7 @@ final class Guard {
 		$formatted = number_format_i18n( max( 1, (int) $count ) );
 		return sprintf(
 			/* translators: %s: formatted number of times this password appeared in known data breaches. */
-			__( '<strong>Error:</strong> This password has appeared in known data breaches (%s times) and is not safe to use. Please choose a different, unique password.', 'breached-password-check' ),
+			__( '<strong>Error:</strong> This password has appeared in known data breaches (%s times) and is not safe to use. Please choose a different, unique password.', 'woudloper-breached-password-check' ),
 			esc_html( $formatted )
 		);
 	}

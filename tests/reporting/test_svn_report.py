@@ -25,9 +25,9 @@ class SvnReportTest(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         self.workspace, self.checkout = self.root / "workspace", self.root / "checkout"
-        self.runtime = self.workspace / "build/breached-password-check"
+        self.runtime = self.workspace / "build/woudloper-breached-password-check"
         self.runtime.mkdir(parents=True)
-        (self.runtime / "breached-password-check.php").write_text("<?php // reviewed runtime\n", encoding="utf-8")
+        (self.runtime / "woudloper-breached-password-check.php").write_text("<?php // reviewed runtime\n", encoding="utf-8")
         (self.runtime / "readme.txt").write_text(f"Stable tag: {FIXTURE_VERSION}\n", encoding="utf-8")
         assets = self.workspace / ".wordpress-org"
         assets.mkdir()
@@ -35,11 +35,11 @@ class SvnReportTest(unittest.TestCase):
         for target in (self.checkout / "trunk", self.checkout / "tags" / FIXTURE_VERSION):
             shutil.copytree(self.runtime, target)
         shutil.copytree(assets, self.checkout / "assets")
-        self.package = self.workspace / f"dist/breached-password-check-{FIXTURE_VERSION}.zip"
+        self.package = self.workspace / f"dist/woudloper-breached-password-check-{FIXTURE_VERSION}.zip"
         self.package.parent.mkdir()
         with zipfile.ZipFile(self.package, "w") as package:
             for path in self.runtime.iterdir():
-                package.write(path, "breached-password-check/" + path.name)
+                package.write(path, "woudloper-breached-password-check/" + path.name)
         self.env = patch.dict(os.environ, {"RELEASE_VERSION": FIXTURE_VERSION, "SVN_DRY_RUN": "true",
                               "SVN_IDENTITY_OUTCOME": "success", "SVN_ACTION_OUTCOME": "success",
                               "GITHUB_SHA": "reviewed-revision", "GITHUB_STEP_SUMMARY": str(self.root / "summary.md")})
@@ -48,7 +48,7 @@ class SvnReportTest(unittest.TestCase):
 
     def test_runtime_assets_and_zip_match(self):
         runtime, assets, package = REPORT.verify_trees(self.workspace, self.checkout, FIXTURE_VERSION)
-        self.assertEqual({"breached-password-check.php", "readme.txt"}, set(runtime))
+        self.assertEqual({"woudloper-breached-password-check.php", "readme.txt"}, set(runtime))
         self.assertEqual({"icon.png"}, set(assets))
         self.assertEqual(self.package.stat().st_size, package["bytes"])
         self.assertEqual(64, len(package["sha256"]))
@@ -69,7 +69,7 @@ class SvnReportTest(unittest.TestCase):
 
     def test_modified_zip_cannot_pass_tree_verification(self):
         with zipfile.ZipFile(self.package, "w") as package:
-            package.writestr("breached-password-check/breached-password-check.php", "unreviewed-code")
+            package.writestr("woudloper-breached-password-check/woudloper-breached-password-check.php", "unreviewed-code")
         with self.assertRaisesRegex(ValueError, "differs from the installable ZIP"):
             REPORT.verify_trees(self.workspace, self.checkout, FIXTURE_VERSION)
 
@@ -77,7 +77,7 @@ class SvnReportTest(unittest.TestCase):
         for version in ("../../outside", f"v{FIXTURE_VERSION}", FIXTURE_VERSION + "\n", FIXTURE_VERSION + ";false"):
             with self.subTest(version=version), self.assertRaises(ValueError):
                 REPORT.verify_trees(self.workspace, self.checkout, version)
-        for path in ("another-plugin/file.php", "breached-password-check/../file.php"):
+        for path in ("another-plugin/file.php", "woudloper-breached-password-check/../file.php"):
             with zipfile.ZipFile(self.package, "w") as package:
                 package.writestr(path, "unreviewed")
             with self.subTest(path=path), self.assertRaises(ValueError):
