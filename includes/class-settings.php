@@ -2,10 +2,10 @@
 /**
  * Normalized site settings for breached-password screening.
  *
- * @package BreachedPasswordCheck
+ * @package WoudloperBreachedPasswordCheck
  */
 
-namespace BreachedPasswordCheck;
+namespace WoudloperBreachedPasswordCheck;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -13,10 +13,10 @@ defined( 'ABSPATH' ) || exit;
 final class Settings {
 
 	/** Option key storing normalized per-site settings. */
-	public const OPTION_NAME = 'breached_password_check_settings';
+	public const OPTION_NAME = 'woudloper_breached_password_check_settings';
 
 	/** User meta key flagging a non-blocking sign-in breach warning. */
-	public const NOTICE_META_KEY = '_breached_password_check_notice';
+	public const NOTICE_META_KEY = '_woudloper_breached_password_check_notice';
 
 	/** Supported actions when an existing password matches a breach at sign-in. */
 	public const LOGIN_ACTIONS = array( 'none', 'warn', 'require' );

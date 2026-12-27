@@ -1,10 +1,10 @@
-=== Breached Password Check ===
+=== Woudloper Breached Password Check ===
 Contributors: rubenw
 Tags: password, security, hibp, pwned, login
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ Block known breached passwords in WordPress using privacy-preserving Have I Been
 
 == Description ==
 
-Breached Password Check stops WordPress users from choosing passwords that have already been exposed in public data breaches. It follows the NIST SP 800-63B recommendation to screen new passwords against known breach corpora, with instant inline feedback on password fields and zero bloat, upsells, user caps, or telemetry.
+Woudloper Breached Password Check stops WordPress users from choosing passwords that have already been exposed in public data breaches. It follows the NIST SP 800-63B recommendation to screen new passwords against known breach corpora, with instant inline feedback on password fields and zero bloat, upsells, user caps, or telemetry.
 
 Every lookup uses the official **Have I Been Pwned (Pwned Passwords)** `k`-anonymity range API with response padding enabled. Plaintext passwords and full password hashes never leave the browser or your WordPress server.
 
@@ -36,7 +36,7 @@ Every feature is free and open source, with no API key required.
 
 = Works standalone or alongside Bulk Password Reset =
 
-Breached Password Check has zero required plugin dependencies. When installed alongside [Bulk Password Reset](https://wordpress.org/plugins/bulk-password-reset/) (version 2.2.0 or newer), the **Require password reset** sign-in policy records a pending password-change requirement while keeping administrator and user-management accounts protected from automatic lockouts.
+Woudloper Breached Password Check has zero required plugin dependencies. When installed alongside [Bulk Password Reset](https://wordpress.org/plugins/bulk-password-reset/) (version 2.2.0 or newer), the **Require password reset** sign-in policy records a pending password-change requirement while keeping administrator and user-management accounts protected from automatic lockouts.
 
 == External services ==
 
@@ -50,8 +50,8 @@ This plugin connects to the **Have I Been Pwned — Pwned Passwords v3 range API
 
 == Installation ==
 
-1. Upload the `breached-password-check` folder to `/wp-content/plugins/`, or install the plugin through the WordPress **Plugins** screen.
-2. Activate **Breached Password Check** through the **Plugins** menu.
+1. Upload the `woudloper-breached-password-check` folder to `/wp-content/plugins/`, or install the plugin through the WordPress **Plugins** screen.
+2. Activate **Woudloper Breached Password Check** through the **Plugins** menu.
 3. Open **Users → Breached Passwords** to review your breach threshold, protected forms, optional sign-in action, email preference, and API connectivity self-test.
 
 == Screenshots ==
@@ -88,6 +88,9 @@ Only network super administrators can view or change **Users → Breached Passwo
 
 == Changelog ==
 
+= 1.0.2 =
+* Rename the plugin to `Woudloper Breached Password Check` (`woudloper-breached-password-check`) with aligned namespaces, option/hook prefixes, and gettext translation catalog for WordPress.org Plugin Directory guidelines.
+
 = 1.0.1 =
 * Align the `readme.txt` display title with the plugin header (`Breached Password Check`) and remove third-party service names from the title.
 * Include the complete gettext translation catalog (`languages/breached-password-check.pot`) and automated `.pot` completeness check.
@@ -101,6 +104,9 @@ Only network super administrators can view or change **Users → Breached Passwo
 * Scoped administration screen under **Users → Breached Passwords** with live `5BAA6` connectivity self-test and clean uninstall cleanup.
 
 == Upgrade Notice ==
+
+= 1.0.2 =
+Renames the plugin to Woudloper Breached Password Check (woudloper-breached-password-check) for WordPress.org Plugin Directory launch.
 
 = 1.0.1 =
 Aligns directory display metadata with the plugin header and includes the complete translation catalog.

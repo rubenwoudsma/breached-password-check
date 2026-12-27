@@ -1,6 +1,6 @@
 # Development and verification
 
-Runtime PHP is in `breached-password-check.php`, `includes/`, and `uninstall.php`. Development dependencies are never shipped in the installable plugin ZIP.
+Runtime PHP is in `woudloper-breached-password-check.php`, `includes/`, and `uninstall.php`. Development dependencies are never shipped in the installable plugin ZIP.
 
 ## Local checks
 
@@ -17,7 +17,7 @@ composer metadata
 composer package
 ```
 
-The package script includes only explicitly listed runtime files, `readme.txt`, `LICENSE`, and `languages/`. It fails on inconsistent release metadata. Build output is `dist/breached-password-check-VERSION.zip`.
+The package script includes only explicitly listed runtime files, `readme.txt`, `LICENSE`, and `languages/`. It fails on inconsistent release metadata. Build output is `dist/woudloper-breached-password-check-VERSION.zip`.
 
 WordPress Coding Standards applies to all shipped PHP. Composer resolves development dependencies for PHP 8.2.0 through `config.platform.php`, while CI also runs `composer check-platform-reqs` on each target PHP interpreter.
 
@@ -42,8 +42,8 @@ The separate **WordPress pre-release compatibility** workflow runs the integrati
 
 ## Translations
 
-The text domain is `breached-password-check`. Regenerate the POT catalog with:
+The text domain is `woudloper-breached-password-check`. Regenerate the POT catalog with:
 
 ```sh
-wp i18n make-pot . languages/breached-password-check.pot --domain=breached-password-check --exclude=vendor,tests,scripts,dist,build
+wp i18n make-pot . languages/woudloper-breached-password-check.pot --domain=woudloper-breached-password-check --exclude=vendor,tests,scripts,dist,build
 ```

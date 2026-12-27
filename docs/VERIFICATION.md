@@ -15,7 +15,7 @@ The separate [WordPress pre-release compatibility](../.github/workflows/prerelea
 
 On a disposable WordPress site (or WordPress Playground):
 
-1. Activate **Breached Password Check** and open **Users → Breached Password Check**.
+1. Activate **Woudloper Breached Password Check** and open **Users → Breached Passwords**.
 2. Click **Test API connection** and confirm the `5BAA6` connectivity banner succeeds.
 3. Attempt to set a known breached password (such as `Password123!`) on a user profile and on the lost-password reset screen; confirm it is rejected with a breach count while a unique passphrase succeeds.
 4. Test `login_action = warn` and (with **Bulk Password Reset 2.2.0+** active) `login_action = require` on a test subscriber account, confirming administrator accounts remain non-blocking.

@@ -1,4 +1,4 @@
-# Breached Password Check
+# Woudloper Breached Password Check
 
 A free, lightweight WordPress plugin that blocks known compromised passwords using privacy-preserving **Have I Been Pwned** `k`-anonymity range checks. No premium tier, API key, user cap, runtime Composer dependency, or telemetry is required.
 
@@ -23,7 +23,7 @@ Open **Users → Breached Passwords** to configure:
 
 ## Requirements and installation
 
-WordPress 6.8+ and PHP 8.2+. Upload the installable ZIP through **Plugins → Add New Plugin → Upload Plugin**, or place the `breached-password-check` directory inside `wp-content/plugins/`.
+WordPress 6.8+ and PHP 8.2+. Upload the installable ZIP through **Plugins → Add New Plugin → Upload Plugin**, or place the `woudloper-breached-password-check` directory inside `wp-content/plugins/`.
 
 On multisite, only network super administrators may view or change settings under **Users → Breached Passwords**.
 

@@ -7,7 +7,7 @@
  * excluding vendor, build, dist, and Git internals. Exits nonzero if any fail.
  * This command-line development tool is excluded from the plugin package.
  *
- * @package BreachedPasswordCheck
+ * @package WoudloperBreachedPasswordCheck
  */
 
 $root = dirname(__DIR__);

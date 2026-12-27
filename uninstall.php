@@ -2,10 +2,10 @@
 /**
  * Remove plugin options and user notices when the plugin is uninstalled.
  *
- * @package BreachedPasswordCheck
+ * @package WoudloperBreachedPasswordCheck
  */
 
-namespace BreachedPasswordCheck;
+namespace WoudloperBreachedPasswordCheck;
 
 if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit;
@@ -25,13 +25,13 @@ function uninstall_cleanup() {
 			)
 		);
 		foreach ( $site_ids as $site_id ) {
-			delete_blog_option( (int) $site_id, 'breached_password_check_settings' );
+			delete_blog_option( (int) $site_id, 'woudloper_breached_password_check_settings' );
 		}
 	} else {
-		delete_option( 'breached_password_check_settings' );
+		delete_option( 'woudloper_breached_password_check_settings' );
 	}
 
-	delete_metadata( 'user', 0, '_breached_password_check_notice', '', true );
+	delete_metadata( 'user', 0, '_woudloper_breached_password_check_notice', '', true );
 }
 
 uninstall_cleanup();

@@ -4,4 +4,4 @@
 
 `plugin-icon.png` is generated from the vector source in `../docs/icon-source.svg`.
 
-`admin.css` is enqueued only on **Users → Breached Password Check**. `password-check.js` is enqueued only on WordPress Profile, Edit User, Add User, and Reset Password screens when enabled; it hashes candidate passwords locally with Web Crypto (`SHA-1`) and sends only the 5-character prefix to `api.pwnedpasswords.com` with `Add-Padding: true`.
+`admin.css` is enqueued only on **Users → Breached Passwords**. `password-check.js` is enqueued only on WordPress Profile, Edit User, Add User, and Reset Password screens when enabled; it hashes candidate passwords locally with Web Crypto (`SHA-1`) and sends only the 5-character prefix to `api.pwnedpasswords.com` with `Add-Padding: true`.

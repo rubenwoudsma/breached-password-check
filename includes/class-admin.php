@@ -2,10 +2,10 @@
 /**
  * Administration menu, live password-meter assets, settings persistence, and user warnings.
  *
- * @package BreachedPasswordCheck
+ * @package WoudloperBreachedPasswordCheck
  */
 
-namespace BreachedPasswordCheck;
+namespace WoudloperBreachedPasswordCheck;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -13,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
 final class Admin {
 
 	/** Menu slug under Users. */
-	public const PAGE_SLUG = 'breached-password-check';
+	public const PAGE_SLUG = 'woudloper-breached-password-check';
 
 	/**
 	 * Shared Have I Been Pwned range client.
@@ -40,11 +40,11 @@ final class Admin {
 		add_action( 'admin_menu', array( $this, 'register_menu' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_assets' ) );
 		add_action( 'login_enqueue_scripts', array( $this, 'enqueue_login_assets' ) );
-		add_filter( 'plugin_action_links_' . plugin_basename( BREACHED_PASSWORD_CHECK_FILE ), array( $this, 'action_links' ) );
+		add_filter( 'plugin_action_links_' . plugin_basename( WOUDLOPER_BREACHED_PASSWORD_CHECK_FILE ), array( $this, 'action_links' ) );
 
-		add_action( 'admin_post_breached_password_check_save', array( $this, 'handle_save' ) );
-		add_action( 'admin_post_breached_password_check_test', array( $this, 'handle_probe' ) );
-		add_action( 'admin_post_breached_password_check_dismiss', array( $this, 'handle_dismiss_notice' ) );
+		add_action( 'admin_post_woudloper_breached_password_check_save', array( $this, 'handle_save' ) );
+		add_action( 'admin_post_woudloper_breached_password_check_test', array( $this, 'handle_probe' ) );
+		add_action( 'admin_post_woudloper_breached_password_check_dismiss', array( $this, 'handle_dismiss_notice' ) );
 
 		add_action( 'admin_notices', array( $this, 'render_breach_notice' ) );
 		add_action( 'user_admin_notices', array( $this, 'render_breach_notice' ) );
@@ -83,8 +83,8 @@ final class Admin {
 			return;
 		}
 		add_users_page(
-			__( 'Breached Password Check', 'breached-password-check' ),
-			__( 'Breached Passwords', 'breached-password-check' ),
+			__( 'Woudloper Breached Password Check', 'woudloper-breached-password-check' ),
+			__( 'Breached Passwords', 'woudloper-breached-password-check' ),
 			'manage_options',
 			self::PAGE_SLUG,
 			array( $this, 'render_page' )
@@ -100,16 +100,16 @@ final class Admin {
 	public function enqueue_admin_assets( $hook_suffix ) {
 		if ( 'users_page_' . self::PAGE_SLUG === $hook_suffix ) {
 			wp_enqueue_style(
-				'breached-password-check-admin',
-				plugins_url( 'assets/admin.css', BREACHED_PASSWORD_CHECK_FILE ),
+				'woudloper-breached-password-check-admin',
+				plugins_url( 'assets/admin.css', WOUDLOPER_BREACHED_PASSWORD_CHECK_FILE ),
 				array( 'dashicons' ),
-				BREACHED_PASSWORD_CHECK_VERSION
+				WOUDLOPER_BREACHED_PASSWORD_CHECK_VERSION
 			);
 			wp_enqueue_script(
-				'breached-password-check-settings',
-				plugins_url( 'assets/admin-settings.js', BREACHED_PASSWORD_CHECK_FILE ),
+				'woudloper-breached-password-check-settings',
+				plugins_url( 'assets/admin-settings.js', WOUDLOPER_BREACHED_PASSWORD_CHECK_FILE ),
 				array(),
-				BREACHED_PASSWORD_CHECK_VERSION,
+				WOUDLOPER_BREACHED_PASSWORD_CHECK_VERSION,
 				true
 			);
 			return;
@@ -158,7 +158,7 @@ final class Admin {
 		$settings_link = sprintf(
 			'<a href="%s">%s</a>',
 			esc_url( self::url() ),
-			esc_html__( 'Settings', 'breached-password-check' )
+			esc_html__( 'Settings', 'woudloper-breached-password-check' )
 		);
 		array_unshift( $links, $settings_link );
 		return $links;
@@ -171,7 +171,7 @@ final class Admin {
 	 */
 	public function render_page() {
 		if ( ! self::current_user_can_manage() ) {
-			wp_die( esc_html__( 'You do not have permission to manage breached-password settings.', 'breached-password-check' ), 403 );
+			wp_die( esc_html__( 'You do not have permission to manage breached-password settings.', 'woudloper-breached-password-check' ), 403 );
 		}
 
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only redirect notice codes; no state changes occur here.
@@ -196,7 +196,7 @@ final class Admin {
 	 * @return void
 	 */
 	public function handle_save() {
-		$this->require_post_and_operator( 'breached_password_check_save' );
+		$this->require_post_and_operator( 'woudloper_breached_password_check_save' );
 
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Verified in require_post_and_operator().
 		$raw_settings = array(
@@ -226,7 +226,7 @@ final class Admin {
 	 * @return void
 	 */
 	public function handle_probe() {
-		$this->require_post_and_operator( 'breached_password_check_test' );
+		$this->require_post_and_operator( 'woudloper_breached_password_check_test' );
 
 		$probe = $this->client->probe_connection();
 		$args  = $probe['ok']
@@ -251,9 +251,9 @@ final class Admin {
 	public function handle_dismiss_notice() {
 		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : '';
 		if ( 'POST' !== strtoupper( $method ) || ! is_user_logged_in() ) {
-			wp_die( esc_html__( 'Invalid request.', 'breached-password-check' ), 403 );
+			wp_die( esc_html__( 'Invalid request.', 'woudloper-breached-password-check' ), 403 );
 		}
-		check_admin_referer( 'breached_password_check_dismiss' );
+		check_admin_referer( 'woudloper_breached_password_check_dismiss' );
 
 		delete_user_meta( get_current_user_id(), Settings::NOTICE_META_KEY );
 
@@ -279,16 +279,16 @@ final class Admin {
 		?>
 		<div class="notice notice-warning">
 			<p>
-				<strong><?php esc_html_e( 'Security recommendation:', 'breached-password-check' ); ?></strong>
-				<?php esc_html_e( 'Your current password has appeared in a known public data breach. Please choose a new, unique password on your profile page.', 'breached-password-check' ); ?>
+				<strong><?php esc_html_e( 'Security recommendation:', 'woudloper-breached-password-check' ); ?></strong>
+				<?php esc_html_e( 'Your current password has appeared in a known public data breach. Please choose a new, unique password on your profile page.', 'woudloper-breached-password-check' ); ?>
 			</p>
 			<p>
-				<a class="button button-primary" href="<?php echo esc_url( self_admin_url( 'profile.php#password' ) ); ?>"><?php esc_html_e( 'Update password', 'breached-password-check' ); ?></a>
+				<a class="button button-primary" href="<?php echo esc_url( self_admin_url( 'profile.php#password' ) ); ?>"><?php esc_html_e( 'Update password', 'woudloper-breached-password-check' ); ?></a>
 			</p>
 			<form action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post">
-				<input type="hidden" name="action" value="breached_password_check_dismiss">
-				<?php wp_nonce_field( 'breached_password_check_dismiss' ); ?>
-				<button type="submit" class="button-link"><?php esc_html_e( 'Dismiss this reminder', 'breached-password-check' ); ?></button>
+				<input type="hidden" name="action" value="woudloper_breached_password_check_dismiss">
+				<?php wp_nonce_field( 'woudloper_breached_password_check_dismiss' ); ?>
+				<button type="submit" class="button-link"><?php esc_html_e( 'Dismiss this reminder', 'woudloper-breached-password-check' ); ?></button>
 			</form>
 		</div>
 		<?php
@@ -303,10 +303,10 @@ final class Admin {
 	 */
 	private function enqueue_password_meter_script( $settings, $optional_change ) {
 		wp_enqueue_script(
-			'breached-password-check-meter',
-			plugins_url( 'assets/password-check.js', BREACHED_PASSWORD_CHECK_FILE ),
+			'woudloper-breached-password-check-meter',
+			plugins_url( 'assets/password-check.js', WOUDLOPER_BREACHED_PASSWORD_CHECK_FILE ),
 			array( 'user-profile' ),
-			BREACHED_PASSWORD_CHECK_VERSION,
+			WOUDLOPER_BREACHED_PASSWORD_CHECK_VERSION,
 			true
 		);
 
@@ -314,18 +314,18 @@ final class Admin {
 			'apiBase'          => Hibp_Client::API_BASE,
 			'threshold'        => (int) $settings['threshold'],
 			'optionalPassword' => (bool) $optional_change,
-			'checkingText'     => __( 'Checking breach database…', 'breached-password-check' ),
+			'checkingText'     => __( 'Checking breach database…', 'woudloper-breached-password-check' ),
 			/* translators: %s: formatted count of times the password appeared in public data breaches. */
-			'breachedTemplate' => __( 'Breached password — seen %s times in data breaches', 'breached-password-check' ),
+			'breachedTemplate' => __( 'Breached password — seen %s times in data breaches', 'woudloper-breached-password-check' ),
 		);
-		$config         = apply_filters( 'breached_password_check_js_config', $default_config );
+		$config         = apply_filters( 'woudloper_breached_password_check_js_config', $default_config );
 		if ( ! is_array( $config ) ) {
 			$config = $default_config;
 		}
 
 		wp_add_inline_script(
-			'breached-password-check-meter',
-			'window.bpcPasswordCheck = ' . wp_json_encode( $config ) . ';',
+			'woudloper-breached-password-check-meter',
+			'window.woudloperBpcPasswordCheck = ' . wp_json_encode( $config ) . ';',
 			'before'
 		);
 	}
@@ -339,10 +339,10 @@ final class Admin {
 	private function require_post_and_operator( $nonce_action ) {
 		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : '';
 		if ( 'POST' !== strtoupper( $method ) ) {
-			wp_die( esc_html__( 'POST request required.', 'breached-password-check' ), 405 );
+			wp_die( esc_html__( 'POST request required.', 'woudloper-breached-password-check' ), 405 );
 		}
 		if ( ! self::current_user_can_manage() ) {
-			wp_die( esc_html__( 'You do not have permission to manage breached-password settings.', 'breached-password-check' ), 403 );
+			wp_die( esc_html__( 'You do not have permission to manage breached-password settings.', 'woudloper-breached-password-check' ), 403 );
 		}
 		check_admin_referer( $nonce_action );
 	}
